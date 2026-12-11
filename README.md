@@ -1,0 +1,78 @@
+# ADA-FV — Monitoreo de aulas fotovoltaicas
+
+Prototipo que mide, en tiempo real, cuánta energía generan y consumen las Aulas Abiertas Sostenibles de la Universidad del Magdalena.
+
+Proyecto de grado de **Carlos Forero, Sebastián Martínez y Ricardo Franco**.
+
+**Estado al 11 de diciembre de 2026:** los dos bancos de prueba envían datos y la app los muestra en vivo. El historial de avances está en [AVANCES.md](AVANCES.md).
+
+![App mostrando el BANCO_1 en vivo](fotos/capturas_app/banco_1_en_vivo.png)
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  A[Sistema fotovoltaico] -->|RS485 y UART| B[Nodo ESP32-C5]
+  B -->|Wi-Fi| C[(Firebase)]
+  C --> D[App Android y visor web]
+```
+
+Cada banco tiene un nodo ESP32 que lee los equipos, publica una lectura cada 5 segundos y guarda una en el historial cada 5 minutos.
+
+## Los dos bancos
+
+Se probaron los dos tipos de instalación que existen en las aulas:
+
+| | [BANCO_1](banco_1_srne/) | [BANCO_2](banco_2_mppt/) |
+|---|---|---|
+| Instalación | Inversor multifunción SRNE HF2430U80-H | Regulador MPPT e inversor sencillo, separados |
+| Cómo se mide | El inversor entrega todos los datos por RS485 | MPPT por RS485 y medidor PZEM-004T para el consumo |
+| Batería | Medida por el inversor | Balance **estimado**; el inversor no tiene puerto de datos |
+| Publica desde | 17 de noviembre de 2026 | 7 de diciembre de 2026 |
+
+## Resultados
+
+Datos tomados del historial de la app. Un día completo tiene 288 lecturas.
+
+| Banco | Día | Generada | Consumida | Lecturas |
+|---|---|---|---|---|
+| BANCO_1 | 19 nov | 5,24 kWh | 5,38 kWh | 287 |
+| BANCO_1 | 20 nov | 4,48 kWh | 2,63 kWh | 288 |
+| BANCO_1 | 21 nov | 3,25 kWh | 2,49 kWh | 287 |
+| BANCO_1 | 24 nov | 2,33 kWh | 2,87 kWh | 287 |
+| BANCO_1 | 26 nov | 3,30 kWh | 2,64 kWh | 287 |
+| BANCO_1 | 3 dic | 1,03 kWh | 0,84 kWh | 285 |
+| BANCO_2 | 10 dic | 0,32 kWh (parcial) | 0,67 kWh | 290 |
+
+La energía se calcula con las lecturas de cada 5 minutos; el consumo del BANCO_2 sale del contador del PZEM. El valor generado del BANCO_2 es parcial porque faltan 5,9 horas de datos de ese día ([motivo](AVANCES.md#10-de-diciembre-lecturas-del-mppt-durante-el-día)).
+
+![BANCO_1, 20 de noviembre](fotos/capturas_app/banco_1_2026-11-20.png)
+
+*BANCO_1, 20 de noviembre. Amarillo: paneles. Azul: consumo. Verde: batería; negativo significa que está cargando.*
+
+Más días en [fotos/capturas_app](fotos/capturas_app/).
+
+## Placas de circuito
+
+Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos placas que lo reemplazarán; **todavía no se han fabricado**. Detalles en [pcb](pcb/).
+
+| BANCO_1 | BANCO_2 |
+|---|---|
+| ![Placa del BANCO_1](pcb/banco_1/banco_1_3d.png) | ![Placa del BANCO_2](pcb/banco_2/banco_2_3d.png) |
+
+## Qué falta
+
+- Comprobar un ciclo completo de día y noche en el BANCO_2 con el firmware corregido.
+- Comparar las lecturas con instrumentos de referencia.
+- Verificar el encaje de los módulos y fabricar las placas.
+- Probar en un teléfono los avisos de desconexión de la app.
+
+## Contenido
+
+| Carpeta | Qué tiene |
+|---|---|
+| [banco_1_srne](banco_1_srne/) | Componentes, conexiones y firmware del BANCO_1 |
+| [banco_2_mppt](banco_2_mppt/) | Componentes, conexiones y firmware del BANCO_2 |
+| [pcb](pcb/) | Esquemáticos y placas en KiCad |
+| [app](app/) | App Android y visor web |
+| [fotos](fotos/) | Capturas de la app; las fotos del montaje se agregarán aquí |

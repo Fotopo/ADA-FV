@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ADA-FV | Monitor de bancos solares</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b121b; --panel: #111e29; --line: #253743;
+      --text: #eef5f2; --muted: #a1b6b6; --accent: #6ce4b8;
+      --blue: #77bff3; --yellow: #f4cf7b; --red: #fa9c8f;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0; background: radial-gradient(ellipse at 85% 0, #193b3a 0, transparent 36%), var(--bg);
+      color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(1240px, calc(100% - 32px)); margin: auto; padding: 34px 0 56px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: 11px; font-weight: 800; color: var(--accent); }
+    h1 { font-size: clamp(27px, 4vw, 43px); line-height: 1.12; margin: 7px 0 9px; }
+    h2 { font-size: 18px; margin: 0; }
+    p { margin: 0; }
+    .muted, small { color: var(--muted); }
+    .sub { max-width: 650px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    button, select, input {
+      color: var(--text); background: #162834; border: 1px solid #38505c;
+      border-radius: 10px; padding: 10px 12px; font: inherit;
+    }
+    button, select, input[type="file"] { cursor: pointer; }
+    button:hover, button:focus-visible, select:focus-visible, input:focus-visible {
+      border-color: var(--accent); outline: 2px solid transparent;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #102923; font-weight: 750; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .panel { background: linear-gradient(150deg, #152530, var(--panel)); border: 1px solid var(--line); border-radius: 17px; padding: 20px; }
+    .source { margin: 24px 0; }
+    .bank-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .bank-overview button { text-align: left; padding: 16px; line-height: 1.5; }
+    .bank-overview button[aria-pressed="true"] { border-color: var(--accent); background: #1b403e; }
+    .bank-overview strong, .bank-overview small { display: block; }
+    .source-row, .filters, .heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .source-row { align-items: flex-start; }
+    .source-row > div:first-child { max-width: 650px; }
+    #status { margin-top: 12px; color: var(--muted); min-height: 24px; }
+    #status.error { color: var(--red); }
+    #drop { border: 1px dashed #496b69; border-radius: 11px; padding: 12px; margin-top: 15px; }
+    #drop.drag { border-color: var(--accent); background: #20423e; }
+    .filters { margin: 22px 0; justify-content: flex-start; }
+    .day-nav { display: flex; align-items: center; gap: 8px; }
+    .day-nav button { flex: none; }
+    .alarms { display: grid; gap: 10px; margin: 16px 0; }
+    .alarm { border: 1px solid var(--yellow); border-left-width: 5px; border-radius: 12px; padding: 12px 15px; background: #332d1e; }
+    .alarm.critical { border-color: var(--red); background: #3b2022; }
+    .alarm strong, .alarm small { display: block; }
+    .alarm small { color: #d9dfdc; }
+    .energy-node.inverter.is-alarm { --node-color: var(--red); --node-border: var(--red); --node-bg: #42262a; }
+    .day-nav input { min-width: 145px; }
+    .energy-flow { margin: 20px 0; overflow: hidden; }
+    .energy-flow .heading { align-items: flex-start; }
+    .flow-status { display: block; font-size: 12px; color: var(--muted); }
+    .flow-diagram { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, 150px); align-items: center; justify-items: center; margin: 12px auto 0; max-width: 720px; }
+    .flow-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .flow-track { fill: none; stroke: #34515b; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    .flow-stream { fill: none; stroke: var(--stream-color); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 16; opacity: 0; }
+    .flow-stream.is-active { opacity: 1; animation: energy-travel 1.25s linear infinite; }
+    .flow-stream.is-reverse { animation-direction: reverse; }
+    @keyframes energy-travel { from { stroke-dashoffset: 21; } to { stroke-dashoffset: 0; } }
+    .energy-node { position: relative; z-index: 1; width: min(100%, 165px); min-height: 115px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 10px 7px; border: 1px solid var(--node-border); border-radius: 20px; background: linear-gradient(150deg, var(--node-bg), #12202a); text-align: center; box-shadow: 0 7px 24px #0007; }
+    .energy-node svg { width: 32px; height: 32px; min-height: 0; margin-bottom: 2px; fill: none; stroke: var(--node-color); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .energy-node strong { font-size: clamp(16px, 2.4vw, 25px); line-height: 1.15; white-space: nowrap; }
+    .energy-node small { font-size: 11px; line-height: 1.3; }
+    .energy-node .node-label { font-size: 12px; font-weight: 700; color: var(--node-color); }
+    .energy-node.solar { grid-area: 1 / 2; --node-color: var(--yellow); --node-border: #735d37; --node-bg: #373023; }
+    .energy-node.inverter { grid-area: 2 / 2; --node-color: var(--accent); --node-border: #3a7168; --node-bg: #203a39; }
+    .energy-node.battery { grid-area: 3 / 1; --node-color: var(--accent); --node-border: #3a7168; --node-bg: #1f3535; }
+    .energy-node.load { grid-area: 3 / 3; --node-color: var(--blue); --node-border: #39617d; --node-bg: #203442; }
+    .energy-node[data-node] { cursor: pointer; }
+    .energy-node[data-node]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .energy-node[data-node][aria-expanded="true"] { box-shadow: 0 0 0 2px var(--node-color), 0 7px 24px #0007; }
+    .node-detail { margin: 0 0 20px; }
+    .node-detail .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin-top: 12px; }
+    .node-detail .detail-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #0e1b24; }
+    .node-detail .detail-item span { display: block; color: var(--muted); font-size: 12px; }
+    .node-detail .detail-item strong { display: block; font-size: 20px; margin-top: 2px; }
+    .node-detail .detail-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .flow-caption { margin-top: 4px; text-align: center; font-size: 12px; color: var(--muted); }
+    .connection[data-state="active"] strong { color: var(--accent); }
+    .connection[data-state="stale"] strong { color: var(--red); }
+    .connection[data-state="unknown"] strong { color: var(--muted); }
+    label { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+    .preset { display: flex; gap: 6px; }
+    .preset button[aria-pressed="true"] { background: #28504a; color: var(--accent); border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .stat .label { color: var(--muted); font-size: 13px; }
+    .stat strong { display: block; font-size: clamp(23px, 3vw, 32px); letter-spacing: -.03em; margin: 5px 0 2px; }
+    .stat small { display: block; font-size: 12px; }
+    .main-chart { margin-top: 16px; }
+    .heading { margin-bottom: 12px; }
+    .chart-box { position: relative; }
+    .chart-box svg { touch-action: none; }
+    svg { display: block; width: 100%; height: auto; min-height: 210px; overflow: visible; }
+    .axis { fill: var(--muted); font-size: 12px; }
+    .gridline { stroke: #31434b; stroke-dasharray: 3 5; }
+    .trace { fill: none; stroke-width: 2.7; stroke-linejoin: round; stroke-linecap: round; }
+    .tooltip {
+      display: none; position: absolute; pointer-events: none; z-index: 2; border: 1px solid #4b6968;
+      background: #11222b; border-radius: 10px; padding: 8px 11px; font-size: 12px;
+      box-shadow: 0 8px 26px #0009; max-width: calc(100% - 8px);
+    }
+    .selection-line { stroke: #dbe9e5; stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .selection-point { stroke: var(--bg); stroke-width: 2.5; }
+    .selection-summary {
+      position: sticky; top: 8px; z-index: 3; margin-top: 16px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px;
+      border-color: #496b69; background: #102931; box-shadow: 0 8px 24px #0008;
+    }
+    .selection-summary strong { color: var(--accent); }
+    .selection-summary span { font-size: 13px; }
+    .details { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin: 16px 0; }
+    .mini-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+    .mini svg { min-height: 150px; }
+    .mini .heading { margin-bottom: 3px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--legend); }
+    .notice { margin-bottom: 10px; padding-left: 12px; border-left: 3px solid var(--yellow); color: var(--muted); }
+    .notice:last-child { margin-bottom: 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 10px 7px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 550; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    .footer { margin-top: 20px; font-size: 12px; color: var(--muted); }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } .details { grid-template-columns: 1fr; } }
+    @media (max-width: 590px) {
+      .bank-overview { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 22px, 1240px); padding-top: 24px; }
+      .grid { gap: 10px; }
+      .day-nav { width: 100%; }
+      .day-nav label { flex: 1; flex-wrap: nowrap; }
+      .day-nav input { flex: 1; min-width: 0; }
+      .flow-diagram { grid-template-rows: repeat(3, 135px); }
+      .energy-node { width: min(100%, 112px); min-height: 102px; padding: 7px 4px; border-radius: 15px; }
+      .energy-node svg { width: 26px; height: 26px; }
+      .energy-node strong { font-size: 16px; }
+      .energy-node small { font-size: 10px; }
+      .panel { padding: 15px; }
+      input[type="datetime-local"] { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow-stream.is-active { animation: none; stroke-dasharray: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">ADA-FV · Dos bancos independientes</div>
+        <h1>Monitor solar</h1>
+        <p class="muted sub">Consumo, potencia de batería y generación de paneles. Cada gráfica cubre el día completo, de 00:00 a 24:00; donde no hay lecturas, no se dibuja una línea.</p>
+      </div>
+      <div class="actions"><button id="csv" disabled>Descargar CSV filtrado</button></div>
+    </header>
+
+    <section class="panel source" aria-label="Origen de datos">
+      <div class="source-row">
+        <div>
+          <h2>Origen de datos</h2>
+          <p class="muted">El visor monitorea Firebase de forma continua. También puede abrir un export JSON guardado para analizarlo sin Internet. Solo lee; no modifica la base.</p>
+        </div>
+        <div class="actions">
+          <button class="primary" id="open">Abrir export JSON</button>
+          <button id="online" hidden>Volver a Firebase</button>
+        </div>
+      </div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <div id="drop">También puedes arrastrar aquí <strong>prueba---srne-1-default-rtdb-export.json</strong>.</div>
+      <p id="status" role="status" aria-live="polite">Conectando con Firebase…</p>
+    </section>
+
+    <main id="dashboard" hidden>
+      <section class="alarms" id="alarms" role="alert" aria-label="Alarmas" hidden></section>
+      <section class="bank-overview" aria-label="Elegir banco y ver ambos estados">
+        <button id="bank1" type="button" aria-pressed="true"><strong>BANCO_1 · SRNE</strong><small>Sin lectura</small></button>
+        <button id="bank2" type="button" aria-pressed="false"><strong>BANCO_2 · MPPT + PZEM</strong><small>Sin lectura</small></button>
+      </section>
+      <section class="panel energy-flow" aria-label="Flujo de energía del sistema aislado">
+        <div class="heading">
+          <div><div class="eyebrow">Sistema aislado</div><h2>Flujo de energía</h2></div>
+          <span class="flow-status" id="flowTime">Esperando lectura</span>
+        </div>
+        <div class="flow-diagram">
+          <svg class="flow-lines" viewBox="0 0 600 450" preserveAspectRatio="none" aria-hidden="true">
+            <path class="flow-track" d="M300 75 V225"/>
+            <path class="flow-track" d="M100 375 V225 H300"/>
+            <path class="flow-track" d="M300 225 H500 V375"/>
+            <path id="solarStream" class="flow-stream" style="--stream-color:#f4cf7b" d="M300 75 V225"/>
+            <path id="batteryStream" class="flow-stream" style="--stream-color:#6ce4b8" d="M100 375 V225 H300"/>
+            <path id="loadStream" class="flow-stream" style="--stream-color:#77bff3" d="M300 225 H500 V375"/>
+          </svg>
+          <div class="energy-node solar" role="button" tabindex="0" aria-expanded="false" aria-controls="nodeDetail" data-node="panel">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 17h24l4 16H2zM7 24h24M14 17l-2 16M23 17l2 16"/><circle cx="29" cy="9" r="3"/><path d="M29 2v2M36 9h2M22 9h-2M34 4l2-2"/></svg>
+            <span class="node-label">Paneles</span><strong id="panelNow">—</strong><small id="panelOrigin">PV1</small>
+          </div>
+          <div class="energy-node inverter" id="inverterNode">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="4" width="24" height="32" rx="4"/><path d="M14 14c3-4 6 4 9 0s5-2 6 0M14 27h12"/></svg>
+            <span class="node-label">Inversor</span><small id="inverterState">Sin lectura</small>
+          </div>
+          <div class="energy-node battery" role="button" tabindex="0" aria-expanded="false" aria-controls="nodeDetail" data-node="battery">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="31" height="20" rx="3"/><path d="M35 17h3v8M10 21h16M18 16v10"/></svg>
+            <span class="node-label">Batería</span><strong id="batteryNow">—</strong><small id="batterySoc">SOC —</small><small id="batteryTime">Sin lectura</small>
+          </div>
+          <div class="energy-node load" role="button" tabindex="0" aria-expanded="false" aria-controls="nodeDetail" data-node="load">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19 20 6l16 13M9 17v18h22V17M18 24h4l-3 5h4"/></svg>
+            <span class="node-label">Consumo</span><strong id="loadNow">—</strong><small id="loadTime">Salida AC</small>
+          </div>
+        </div>
+        <p class="flow-caption" id="flowCaption">Las líneas animadas indican dirección, no una distribución medida en porcentajes.</p>
+      </section>
+      <section class="panel node-detail" id="nodeDetail" hidden aria-live="polite">
+        <div class="heading"><h2 id="detailTitle">Detalle</h2><span class="muted" id="detailTime">Sin lectura</span></div>
+        <div class="detail-grid" id="detailGrid"></div>
+        <p class="detail-note" id="detailNote"></p>
+      </section>
+      <div class="filters">
+        <div class="day-nav" aria-label="Seleccionar día">
+          <button id="previousDay" aria-label="Día anterior">←</button>
+          <label>Día <input id="day" type="date"></label>
+          <button id="nextDay" aria-label="Día siguiente">→</button>
+        </div>
+        <span class="muted" id="dayRange">00:00 — 24:00 · hora local</span>
+        <div class="preset" aria-label="Vista de gráficas">
+          <button id="separateMode" aria-pressed="true">Separadas</button>
+          <button id="combinedMode" aria-pressed="false">Juntas</button>
+        </div>
+      </div>
+
+      <section class="grid" aria-label="Resumen">
+        <div class="panel stat"><span class="label">Energía generada</span><strong id="energyPv">—</strong><small id="energyPvNote">Sin datos</small></div>
+        <div class="panel stat"><span class="label">Energía consumida</span><strong id="energyLoad">—</strong><small id="energyLoadNote">Sin datos</small></div>
+        <div class="panel stat"><span class="label">Lecturas del día</span><strong id="count">—</strong><small id="period">00:00 — 24:00</small></div>
+        <div class="panel stat"><span class="label">SOC de la última lectura</span><strong id="soc">—</strong><small id="socTime">Sin lectura</small></div>
+        <div class="panel stat connection" id="connection" data-state="unknown"><span class="label">Estado ESP32</span><strong id="connectionLabel">Sin verificar</strong><small id="connectionTime">Conectando con Firebase</small></div>
+      </section>
+      <div class="panel selection-summary" id="selectionSummary" hidden aria-live="polite">
+        <strong id="selectionHour">—</strong>
+        <span>Consumo: <b id="selectionLoad">—</b></span>
+        <span>Batería: <b id="selectionBattery">—</b></span>
+        <span>Paneles: <b id="selectionPanel">—</b></span>
+        <span>SOC: <b id="selectionSoc">—</b></span>
+      </div>
+
+      <section class="mini-grid" id="separateView">
+        <div class="panel mini"><div class="heading"><h2>Consumo de la carga</h2><small>W · salida AC</small></div><div class="chart-box"><svg id="loadChart" viewBox="0 0 900 240" role="img" aria-label="Consumo de la carga entre 00:00 y 24:00"></svg><div class="tooltip"></div></div></div>
+        <div class="panel mini"><div class="heading"><h2 id="batteryHeading">Potencia de batería</h2><small id="batteryDescription">W · Vbat × Ibat, con signo</small></div><div class="chart-box"><svg id="batteryChart" viewBox="0 0 900 240" role="img" aria-label="Potencia de batería entre 00:00 y 24:00"></svg><div class="tooltip"></div></div></div>
+        <div class="panel mini"><div class="heading"><h2>Potencia de paneles</h2><small>W · PV1</small></div><div class="chart-box"><svg id="solarChart" viewBox="0 0 900 240" role="img" aria-label="Potencia de paneles entre 00:00 y 24:00"></svg><div class="tooltip"></div></div></div>
+        <div class="panel mini"><div class="heading"><h2>Estado de carga</h2><small>% · batería</small></div><div class="chart-box"><svg id="socChart" viewBox="0 0 900 240" role="img" aria-label="SOC entre 00:00 y 24:00"></svg><div class="tooltip"></div></div></div>
+      </section>
+      <section class="mini-grid" id="combinedView" hidden>
+        <div class="panel mini">
+          <div class="heading"><h2>Potencias del día</h2><div class="legend"><span style="--legend:#77bff3">Consumo</span><span id="batteryLegend" style="--legend:#6ce4b8">Batería</span><span style="--legend:#f4cf7b">Paneles PV1</span></div></div>
+          <div class="chart-box"><svg id="powerChart" viewBox="0 0 900 240" role="img" aria-label="Consumo, batería y paneles entre 00:00 y 24:00"></svg><div class="tooltip"></div></div>
+        </div>
+        <div class="panel mini"><div class="heading"><h2>Estado de carga</h2><small>% · batería</small></div><div class="chart-box"><svg id="combinedSocChart" viewBox="0 0 900 240" role="img" aria-label="SOC entre 00:00 y 24:00"></svg><div class="tooltip"></div></div></div>
+      </section>
+
+      <section class="details">
+        <div class="panel">
+          <h2>Detalle del día</h2>
+          <p class="muted">Resumen de las muestras históricas disponibles para el día seleccionado.</p>
+          <div class="table-wrap"><table><thead><tr><th>Fecha local</th><th>Lecturas</th><th>Carga media</th><th>Pico carga</th><th>Pico solar</th></tr></thead><tbody id="daily"></tbody></table></div>
+        </div>
+        <div class="panel"><h2>Calidad de los datos</h2><div id="quality" style="margin-top:15px"></div></div>
+      </section>
+      <p class="footer">Toca Paneles, Batería o Consumo para ver el voltaje, la corriente y la potencia de ese nodo. Toca una gráfica y arrastra el punto para comparar esa misma hora en todas las gráficas. Si falta una lectura cercana, se indica «sin dato», sin inventar valores. El SOC permanece separado en la vista conjunta porque se mide en %, no en W. El eje cubre de 00:00 a 24:00; los cortes quedan vacíos. «Conectada» significa que Firebase recibió una lectura reciente, no que exista un enlace directo con la ESP32.</p>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+    const BASE = "https://prueba---srne-1-default-rtdb.firebaseio.com";
+    const NS = "http://www.w3.org/2000/svg";
+    const FIELDS = ["SOC", "Vbat", "Ibat", "Load_P", "PV1_P", "PV_P", "Battery_P", "Panel_P"];
+    const ALIASES = {SOC: "bat_soc", Vbat: "bat_v", Ibat: "bat_a",
+      Load_P: "ac_out_w", PV1_P: "pv1_w", PV_P: "pv_w"};
+    const UNITS = {SOC: "%", Load_P: "W", Battery_P: "W", Panel_P: "W"};
+    const LABELS = {SOC: "SOC", Load_P: "Consumo", Battery_P: "Batería", Panel_P: "Paneles"};
+    const COLORS = {SOC: "#6ce4b8", Load_P: "#77bff3", Battery_P: "#6ce4b8", Panel_P: "#f4cf7b"};
+    const MAX_GAP = 10 * 60 * 1000;
+    const LIVE_MAX_AGE = 45000;
+    const OFFLINE_ALARM_AGE = 2 * 60 * 1000;
+    const LOW_SOC = 20;
+    const ONLINE = "Firebase en línea";
+    const PUSH_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+    const $ = id => document.getElementById(id);
+    const dateTime = ms => new Date(ms).toLocaleString("es-CO", {dateStyle: "medium", timeStyle: "short"});
+    // Adding zero turns a rounded "-0" into "0".
+    const number = (value, digits = 1) => (Number(Number(value).toFixed(digits)) + 0)
+      .toLocaleString("es-CO", {maximumFractionDigits: digits});
+    const clock = ms => new Date(ms).toLocaleTimeString("es-CO", {hour: "numeric", minute: "2-digit"});
+    const numeric = value => typeof value === "number" && Number.isFinite(value);
+    const dayKey = ms => {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    let allRows = [], visibleRows = [], liveRow = null, liveRows = {}, activeBank = "BANCO_1";
+    let activeNode = null;
+    let source = "", liveTimer = null, historyTimer = null, statusTimer = null;
+    let liveReachable = true, liveLoaded = false, liveBusy = false;
+    // Each monitoring start gets a new session, so late responses are discarded.
+    let session = 0, followLatest = true, alarmsShown = "";
+    const dayState = new Map(), liveSince = new Map();
+    const chartUpdates = new Map();
+    let selectedTime = null, chartMode = "separate";
+
+    function setStatus(message, error = false) {
+      $("status").textContent = message;
+      $("status").classList.toggle("error", error);
+    }
+    function normalize(item, bank, key) {
+      const row = {bank, key, timestamp: item.timestamp, raw: item};
+      for (const field of FIELDS) {
+        if (field === "Battery_P" || field === "Panel_P") continue;
+        const value = item[field] ?? item[ALIASES[field]];
+        row[field] = numeric(value) ? value : null;
+      }
+      row.Battery_P = bank === "BANCO_2"
+        ? numeric(item.Bat_net_est_W) ? -item.Bat_net_est_W
+          : numeric(item.Charge_P_est) ? -item.Charge_P_est
+          : numeric(item.Battery_P) ? item.Battery_P : null
+        : numeric(row.Vbat) && numeric(row.Ibat)
+          ? Math.round(row.Vbat * row.Ibat * 100) / 100 : null;
+      // PV_P reports zero despite PV1 production; never use it as a fallback.
+      row.Panel_P = row.PV1_P;
+      return row;
+    }
+    function parseExport(data) {
+      const banks = data && data.historial;
+      const rows = [];
+      if (banks && typeof banks === "object" && !Array.isArray(banks)) {
+        for (const [bank, entries] of Object.entries(banks)) {
+          if (!entries || typeof entries !== "object") continue;
+          for (const [key, item] of Object.entries(entries)) {
+            if (!item || typeof item !== "object" || !numeric(item.timestamp) || item.timestamp <= 0) continue;
+            rows.push(normalize(item, bank, key));
+          }
+        }
+      }
+      rows.sort((a, b) => a.timestamp - b.timestamp);
+      return rows;
+    }
+    function parseLive(data) {
+      const banks = data && data.vivo;
+      if (!banks || typeof banks !== "object") return {};
+      const records = Object.entries(banks).filter(([, item]) => item && numeric(item.timestamp) && item.timestamp > 0);
+      return Object.fromEntries(records.map(([bank, item]) => [bank, normalize(item, bank, "vivo")]));
+    }
+    function dayBounds(day) {
+      const [year, month, date] = day.split("-").map(Number);
+      return {start: new Date(year, month - 1, date).getTime(), end: new Date(year, month - 1, date + 1).getTime()};
+    }
+    // Firebase push IDs start with their creation time, so a day is a key range.
+    function pushKey(ms) {
+      let key = "";
+      for (let i = 0; i < 8; i++) { key = PUSH_CHARS[ms % 64] + key; ms = Math.floor(ms / 64); }
+      return key;
+    }
+    function latestHistory(bank) {
+      return allRows.filter(row => row.bank === bank).at(-1) || null;
+    }
+    function renderBankCards() {
+      for (const [bank, id] of [["BANCO_1", "bank1"], ["BANCO_2", "bank2"]]) {
+        const row = liveRows[bank] || latestHistory(bank);
+        const fresh = row && source === "Firebase en línea" && Boolean(liveTimer) && liveRows[bank] === row
+          && liveReachable && Date.now() - row.timestamp <= LIVE_MAX_AGE
+          && Date.now() - row.timestamp >= -30000;
+        $(id).setAttribute("aria-pressed", String(activeBank === bank));
+        $(id).querySelector("small").textContent = row
+          ? `${fresh ? "En línea" : "Último dato"} · ${dateTime(row.timestamp)} · Solar ${numeric(row.Panel_P) ? `${number(row.Panel_P, 0)} W` : "—"} · AC ${numeric(row.Load_P) ? `${number(row.Load_P, 0)} W` : "—"} · SOC ${numeric(row.SOC) ? `${number(row.SOC, 0)} %` : "—"}`
+          : "Sin lectura";
+      }
+    }
+    function loadData(data, label) {
+      const rows = parseExport(data);
+      const lives = parseLive(data);
+      if (!rows.length && !Object.keys(lives).length) throw new Error("No se encontraron lecturas con timestamp válido.");
+      allRows = rows;
+      liveRows = lives;
+      if (!rows.some(row => row.bank === activeBank) && !lives[activeBank])
+        activeBank = lives.BANCO_2 || rows.some(row => row.bank === "BANCO_2") ? "BANCO_2" : "BANCO_1";
+      liveRow = lives[activeBank] || null;
+      source = label;
+      selectedTime = null;
+      const bankRows = rows.filter(row => row.bank === activeBank);
+      const latest = Math.max(bankRows.at(-1)?.timestamp ?? 0, liveRow?.timestamp ?? 0);
+      $("day").value = dayKey(latest);
+      $("dashboard").hidden = false;
+      setStatus(`${label}: ${number(bankRows.length, 0)} lecturas de ${activeBank}${liveRow ? ` · dato en vivo de ${dateTime(liveRow.timestamp)}` : ""}.`);
+      render();
+    }
+    function stopMonitoring() {
+      clearInterval(liveTimer); clearInterval(historyTimer); clearInterval(statusTimer);
+      liveTimer = historyTimer = statusTimer = null;
+      session++;
+      liveReachable = true;
+      liveLoaded = liveBusy = false;
+      dayState.clear(); liveSince.clear();
+      renderConnection();
+    }
+    async function openFile(file) {
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!parseExport(data).length && !Object.keys(parseLive(data)).length)
+          throw new Error("no contiene lecturas con timestamp válido");
+        stopMonitoring();
+        loadData(data, `Archivo ${file.name}`);
+        $("online").hidden = false;
+      } catch (error) { setStatus(`No se pudo abrir el archivo: ${error.message}`, true); }
+    }
+    $("open").addEventListener("click", () => $("file").click());
+    $("file").addEventListener("change", event => openFile(event.target.files[0]));
+    const drop = $("drop");
+    drop.addEventListener("dragover", event => { event.preventDefault(); drop.classList.add("drag"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+    drop.addEventListener("drop", event => {
+      event.preventDefault(); drop.classList.remove("drag"); openFile(event.dataTransfer.files[0]);
+    });
+    async function fetchJson(path, query = "", timeout = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(`${BASE}/${path}.json${query}`, {signal: controller.signal, cache: "no-store"});
+        if (!response.ok) throw new Error(`Firebase respondió HTTP ${response.status}`);
+        return await response.json();
+      } finally { clearTimeout(timer); }
+    }
+    async function loadDay(bank, day, force = false) {
+      const key = `${bank}|${day}`, state = dayState.get(key), current = session;
+      if (!liveTimer || state === "loading" || state === "refreshing" || (state === "ready" && !force)) return;
+      dayState.set(key, state === "ready" ? "refreshing" : "loading");
+      const {start, end} = dayBounds(day);
+      try {
+        const query = new URLSearchParams({orderBy: '"$key"', startAt: `"${pushKey(start)}"`, endAt: `"${pushKey(end)}"`});
+        const entries = await fetchJson(`historial/${bank}`, `?${query}`);
+        if (current !== session) return;
+        const inDay = row => row.bank === bank && row.timestamp >= start && row.timestamp < end;
+        allRows = allRows.filter(row => !inDay(row))
+          .concat(parseExport({historial: {[bank]: entries}}).filter(inDay))
+          .sort((a, b) => a.timestamp - b.timestamp);
+        dayState.set(key, "ready");
+      } catch (error) {
+        if (current !== session) return;
+        // Keep showing a day that was already loaded; the next refresh retries it.
+        dayState.set(key, state === "ready" ? "ready" : "error");
+      }
+      if (bank === activeBank && day === $("day").value) render();
+      else renderAlarms();
+    }
+    function loadNeededDays(force = false) {
+      const today = dayKey(Date.now()), day = $("day").value;
+      loadDay(activeBank, day, force && day === today);
+      // Alarms need today's readings of both banks.
+      for (const bank of ["BANCO_1", "BANCO_2"]) loadDay(bank, today, force);
+    }
+    async function refreshLive() {
+      if (liveBusy || !liveTimer) return;
+      const current = session;
+      liveBusy = true;
+      try {
+        const data = await fetchJson("vivo", "", 12000);
+        if (current !== session) return;
+        liveReachable = liveLoaded = true;
+        liveRows = parseLive({vivo: data});
+        liveRow = liveRows[activeBank] || null;
+        trackConditions();
+        setStatus(`Monitoreo en vivo · actualizado ${clock(Date.now())}`);
+        const latestDay = liveRow && dayKey(liveRow.timestamp);
+        if (followLatest && latestDay && latestDay !== $("day").value) {
+          $("day").value = latestDay; selectedTime = null; render();
+        } else renderLive();
+        loadNeededDays();
+      } catch (error) {
+        if (current !== session) return;
+        liveReachable = false;
+        renderConnection();
+        setStatus("Sin conexión con Firebase. Reintentando…", true);
+      } finally { if (current === session) liveBusy = false; }
+    }
+    function startMonitoring() {
+      stopMonitoring();
+      allRows = []; liveRows = {}; liveRow = null; selectedTime = null;
+      source = ONLINE; followLatest = true;
+      $("online").hidden = true;
+      $("day").value = dayKey(Date.now());
+      $("dashboard").hidden = false;
+      setStatus("Conectando con Firebase…");
+      liveTimer = setInterval(refreshLive, 15000);
+      historyTimer = setInterval(() => loadNeededDays(true), 300000);
+      statusTimer = setInterval(renderConnection, 5000);
+      refreshLive();
+      loadDay(activeBank, $("day").value);
+      render();
+    }
+    $("online").addEventListener("click", startMonitoring);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && liveTimer) { refreshLive(); loadNeededDays(true); }
+    });
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (!$("dashboard").hidden) renderCharts(); }, 150);
+    });
+    function changeDay(day) {
+      $("day").value = day || dayKey(Date.now());
+      followLatest = $("day").value === dayKey(Date.now());
+      selectedTime = null;
+      loadDay(activeBank, $("day").value, true);
+      render();
+    }
+    const hourOf = row => new Date(row.timestamp).getHours();
+    const CONDITIONS = {
+      inverter: {banks: ["BANCO_2"], hold: 30000,
+        test: row => row.raw.pzem_ok === false && row.raw.mppt_ok === true},
+      mppt: {banks: ["BANCO_2"], hold: 30000, test: row => row.raw.mppt_ok === false},
+      battery: {banks: ["BANCO_1", "BANCO_2"], hold: 120000,
+        test: row => numeric(row.SOC) && row.SOC <= LOW_SOC},
+      // A full battery can legitimately stop solar production.
+      panels: {banks: ["BANCO_1", "BANCO_2"], hold: 900000,
+        test: row => hourOf(row) >= 9 && hourOf(row) < 15 && numeric(row.Panel_P) && row.Panel_P <= 1
+          && numeric(row.SOC) && row.SOC < 95},
+    };
+    function trackConditions() {
+      for (const [id, {banks, test}] of Object.entries(CONDITIONS)) for (const bank of banks) {
+        const key = `${bank}|${id}`, row = liveRows[bank];
+        if (!row || !test(row)) liveSince.delete(key);
+        else if (!liveSince.has(key)) liveSince.set(key, row.timestamp);
+      }
+    }
+    // Start of the uninterrupted run that includes the live reading, or null.
+    function conditionSince(id, bank, rows) {
+      const {hold, test} = CONDITIONS[id], live = liveRows[bank];
+      let since = liveSince.get(`${bank}|${id}`);
+      if (since === undefined) return null;
+      for (let i = rows.length - 1; i >= 0 && test(rows[i]); i--) since = Math.min(since, rows[i].timestamp);
+      return live.timestamp - since >= hold ? since : null;
+    }
+    function activeAlarms() {
+      if (source !== ONLINE || !liveLoaded || !liveReachable) return [];
+      const alarms = [], today = dayBounds(dayKey(Date.now())).start;
+      for (const bank of ["BANCO_1", "BANCO_2"]) {
+        const live = liveRows[bank];
+        if (!live) continue;
+        const add = (id, critical, title, detail) => alarms.push({id, bank, critical, title: `${bank} · ${title}`, detail});
+        if (Date.now() - live.timestamp > OFFLINE_ALARM_AGE) {
+          add("offline", true, "Desconectado", `Sin reportar. Última lectura: ${dateTime(live.timestamp)}.`);
+          continue;
+        }
+        const rows = allRows.filter(row => row.bank === bank && row.timestamp >= today);
+        const since = id => CONDITIONS[id].banks.includes(bank) ? conditionSince(id, bank, rows) : null;
+        const inverter = since("inverter"), mppt = since("mppt"), battery = since("battery"), panels = since("panels");
+        if (inverter !== null) {
+          const last = rows.filter(row => row.timestamp < inverter && numeric(row.Load_P)).at(-1);
+          add("inverter", true, "Inversor sin salida AC: posible sobrecarga o batería baja",
+            `Desde ${clock(inverter)}.${last ? ` Último consumo: ${number(last.Load_P, 0)} W${numeric(last.SOC) ? ` · SOC ${number(last.SOC, 0)} %` : ""}.` : ""}`);
+        }
+        if (mppt !== null) add("mppt", true, "MPPT sin respuesta", `Desde ${clock(mppt)}. No hay datos de paneles ni de batería.`);
+        if (battery !== null) add("battery", true, "Batería baja", `SOC ${number(live.SOC, 0)} % · desde ${clock(battery)}.`);
+        if (panels !== null) add("panels", false, "Paneles sin generar en horas de sol", `Desde ${clock(panels)}.`);
+      }
+      return alarms;
+    }
+    function renderAlarms() {
+      const alarms = activeAlarms(), signature = JSON.stringify(alarms);
+      const inverterDown = alarms.some(alarm => alarm.bank === activeBank && alarm.id === "inverter");
+      $("inverterNode").classList.toggle("is-alarm", inverterDown);
+      if (inverterDown) $("inverterState").textContent = "Sin salida AC";
+      if (signature === alarmsShown) return;
+      alarmsShown = signature;
+      $("alarms").hidden = !alarms.length;
+      $("alarms").replaceChildren(...alarms.map(alarm => {
+        const box = document.createElement("div"), title = document.createElement("strong"), detail = document.createElement("small");
+        box.className = alarm.critical ? "alarm critical" : "alarm";
+        title.textContent = alarm.title;
+        // Localized times already end in a period ("p. m.").
+        detail.textContent = alarm.detail.replaceAll("..", ".");
+        box.append(title, detail);
+        return box;
+      }));
+    }
+    // Trapezoidal energy; intervals without data are excluded and reported.
+    function integrate(rows, field) {
+      let wh = 0, hours = 0, missing = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const a = rows[i - 1], b = rows[i], span = (b.timestamp - a.timestamp) / 3600000;
+        if (b.timestamp - a.timestamp <= MAX_GAP && numeric(a[field]) && numeric(b[field])) {
+          wh += (a[field] + b[field]) / 2 * span; hours += span;
+        } else if (field !== "Panel_P" || (hourOf(a) >= 6 && hourOf(a) < 18)) missing += span;
+      }
+      return {kwh: hours ? wh / 1000 : null, missing};
+    }
+    function renderEnergy(rows) {
+      const show = (id, result, note) => {
+        $(id).textContent = result.kwh === null ? "—" : `${number(result.kwh, 2)} kWh`;
+        $(`${id}Note`).textContent = result.kwh === null ? "Sin datos"
+          : result.missing > 0.5 ? `Parcial: faltan ${number(result.missing)} h de datos` : note;
+      };
+      show("energyPv", integrate(rows, "Panel_P"), "Estimada con las lecturas");
+      const meter = rows.map(row => row.raw.Load_E_Wh).filter(numeric);
+      if (activeBank === "BANCO_2" && meter.length > 1) {
+        // The PZEM counter keeps counting between readings; a decrease is a reset.
+        const wh = meter.reduce((sum, value, i) => i && value > meter[i - 1] ? sum + value - meter[i - 1] : sum, 0);
+        show("energyLoad", {kwh: wh / 1000, missing: 0}, "Contador del PZEM");
+      } else show("energyLoad", integrate(rows, "Load_P"), "Estimada con las lecturas");
+    }
+    $("day").addEventListener("change", () => changeDay($("day").value));
+    for (const [id, bank] of [["bank1", "BANCO_1"], ["bank2", "BANCO_2"]]) {
+      $(id).addEventListener("click", () => {
+        activeBank = bank;
+        liveRow = liveRows[bank] || null;
+        selectedTime = null;
+        const latest = Math.max(
+          allRows.filter(row => row.bank === bank).at(-1)?.timestamp ?? 0,
+          liveRow?.timestamp ?? 0);
+        if (latest) $("day").value = dayKey(latest);
+        followLatest = true;
+        loadDay(bank, $("day").value);
+        render();
+      });
+    }
+    for (const node of document.querySelectorAll(".energy-node[data-node]")) {
+      const toggle = () => {
+        activeNode = activeNode === node.dataset.node ? null : node.dataset.node;
+        renderNodeDetail();
+      };
+      node.addEventListener("click", toggle);
+      node.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); }
+      });
+    }
+    for (const [id, shift] of [["previousDay", -1], ["nextDay", 1]]) {
+      $(id).addEventListener("click", () => {
+        const [year, month, day] = $("day").value.split("-").map(Number);
+        const date = new Date(year, month - 1, day + shift);
+        changeDay(dayKey(date.getTime()));
+      });
+    }
+    for (const [id, mode] of [["separateMode", "separate"], ["combinedMode", "combined"]]) {
+      $(id).addEventListener("click", () => {
+        chartMode = mode;
+        $("separateView").hidden = mode !== "separate";
+        $("combinedView").hidden = mode !== "combined";
+        $("separateMode").setAttribute("aria-pressed", String(mode === "separate"));
+        $("combinedMode").setAttribute("aria-pressed", String(mode === "combined"));
+        renderCharts();
+      });
+    }
+    function svgEl(name, attributes, parent, text) {
+      const node = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      if (text !== undefined) node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+    function rowNear(rows, time) {
+      let nearest = null;
+      for (const row of rows)
+        if (!nearest || Math.abs(row.timestamp - time) < Math.abs(nearest.timestamp - time)) nearest = row;
+      return nearest && Math.abs(nearest.timestamp - time) <= MAX_GAP / 2 ? nearest : null;
+    }
+    function renderSelectionSummary() {
+      $("selectionSummary").hidden = selectedTime === null || !visibleRows.length;
+      if ($("selectionSummary").hidden) return;
+      const row = rowNear(visibleRows, selectedTime);
+      $("selectionHour").textContent = new Date(selectedTime).toLocaleTimeString("es-CO", {hour: "2-digit", minute: "2-digit", hour12: false});
+      for (const [id, field] of [["selectionLoad", "Load_P"], ["selectionBattery", "Battery_P"],
+        ["selectionPanel", "Panel_P"], ["selectionSoc", "SOC"]])
+        $(id).textContent = row && numeric(row[field]) ? `${number(row[field])} ${UNITS[field]}` : "sin dato";
+    }
+    function axisRange(fields, lo, hi) {
+      if (fields.includes("SOC")) return {lo: 0, hi: 100, step: 25};
+      // Only battery power is signed; consumption and production start at zero.
+      lo = fields.includes("Battery_P") ? Math.min(0, lo) : 0;
+      hi = Math.max(0, hi);
+      if (hi - lo < 10) hi = lo + 10;
+      const rough = (hi - lo) / 4, power = 10 ** Math.floor(Math.log10(rough));
+      const step = [1, 2, 2.5, 5, 10].find(value => value * power >= rough) * power;
+      return {lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step};
+    }
+    function emptyDayText() {
+      const state = dayState.get(`${activeBank}|${$("day").value}`);
+      return state === "loading" ? "Cargando lecturas…" : state === "error" ? "Sin conexión. Reintentando…" : "Sin lecturas en este día";
+    }
+    function drawChart(id, rows, fields) {
+      const svg = $(id), box = svg.parentElement, tip = box.querySelector(".tooltip");
+      svg.replaceChildren(); tip.style.display = "none";
+      const width = svg.clientWidth && svg.clientWidth < 600 ? 460 : 900, height = 240;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const left = 62, right = 22, top = 24, bottom = 42, plotW = width - left - right, plotH = height - top - bottom;
+      let lo = Infinity, hi = -Infinity;
+      for (const row of rows) for (const field of fields) {
+        if (numeric(row[field])) { lo = Math.min(lo, row[field]); hi = Math.max(hi, row[field]); }
+      }
+      const hasPoints = lo !== Infinity;
+      if (!hasPoints) { lo = 0; hi = 100; }
+      const axis = axisRange(fields, lo, hi);
+      lo = axis.lo; hi = axis.hi;
+      const minuteAt = ms => {
+        const date = new Date(ms);
+        return date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+      };
+      const x = ms => left + minuteAt(ms) / 1440 * plotW;
+      const y = value => top + (hi - value) / (hi - lo) * plotH;
+      const ticks = Math.round((hi - lo) / axis.step);
+      for (let i = 0; i <= ticks; i++) {
+        const level = top + i * plotH / ticks;
+        svgEl("line", {x1: left, y1: level, x2: width - right, y2: level, class: "gridline"}, svg);
+        svgEl("text", {x: left - 9, y: level + 4, "text-anchor": "end", class: "axis"},
+          svg, number(hi - i * axis.step));
+      }
+      for (let hour = 0; hour <= 24; hour += width === 460 ? 6 : 4) {
+        const at = left + hour / 24 * plotW;
+        svgEl("line", {x1: at, y1: top, x2: at, y2: top + plotH, class: "gridline"}, svg);
+        svgEl("text", {x: at, y: height - 12, "text-anchor": hour === 0 ? "start" : hour === 24 ? "end" : "middle", class: "axis"},
+          svg, `${String(hour).padStart(2, "0")}:00`);
+      }
+      if (!hasPoints)
+        svgEl("text", {x: width / 2, y: height / 2, "text-anchor": "middle", class: "axis"}, svg, emptyDayText());
+      for (const field of fields) {
+        const color = COLORS[field] || "#6ce4b8";
+        let segment = [], previous = null;
+        function flush() {
+          if (segment.length === 1)
+            svgEl("circle", {cx: x(previous.timestamp), cy: y(previous[field]), r: 3, fill: color}, svg);
+          else if (segment.length)
+            svgEl("path", {d: segment.join(" "), class: "trace", stroke: color}, svg);
+          segment = [];
+        }
+        for (const row of rows) {
+          if (!numeric(row[field])) {
+            flush();
+            previous = null;
+            continue;
+          }
+          if (previous && (row.bank !== previous.bank || row.timestamp - previous.timestamp > MAX_GAP)) flush();
+          segment.push(`${segment.length ? "L" : "M"}${x(row.timestamp).toFixed(2)} ${y(row[field]).toFixed(2)}`);
+          previous = row;
+        }
+        flush();
+      }
+      if (!rows.length) return;
+      svg.style.touchAction = "none";
+      const guide = svgEl("line", {y1: top, y2: top + plotH, class: "selection-line", visibility: "hidden"}, svg);
+      const markers = fields.map(field => svgEl("circle", {r: 6, fill: COLORS[field], class: "selection-point", visibility: "hidden"}, svg));
+      guide.style.pointerEvents = "none";
+      for (const marker of markers) marker.style.pointerEvents = "none";
+      let dragging = null;
+      function select(time) {
+        const px = x(time);
+        guide.setAttribute("x1", px);
+        guide.setAttribute("x2", px);
+        guide.setAttribute("visibility", "visible");
+        const nearby = rowNear(rows, time);
+        const hour = new Date(time).toLocaleTimeString("es-CO", {hour: "2-digit", minute: "2-digit", hour12: false});
+        const values = [];
+        fields.forEach((field, index) => {
+          const marker = markers[index];
+          const available = nearby && numeric(nearby[field]);
+          marker.setAttribute("visibility", available ? "visible" : "hidden");
+          if (available) {
+            marker.setAttribute("cx", x(nearby.timestamp));
+            marker.setAttribute("cy", y(nearby[field]));
+          }
+          values.push(`${fields.length > 1 ? `${LABELS[field]}: ` : ""}${available ? `${number(nearby[field])} ${UNITS[field]}` : "sin dato"}`);
+        });
+        tip.textContent = `${hour} · ${values.join(" · ")}`;
+        tip.style.display = "block";
+        const rect = svg.getBoundingClientRect();
+        const scale = rect.width / width;
+        tip.style.left = `${Math.max(4, Math.min(px * scale - tip.offsetWidth / 2, rect.width - tip.offsetWidth - 4))}px`;
+        tip.style.top = `${Math.max(0, top * scale - tip.offsetHeight - 6)}px`;
+      }
+      chartUpdates.set(id, select);
+      function selectAt(event) {
+        const rect = svg.getBoundingClientRect();
+        const minutes = ((event.clientX - rect.left) / rect.width * width - left) / plotW * 1440;
+        let low = 0, high = rows.length;
+        while (low < high) {
+          const mid = (low + high) >> 1;
+          if (minuteAt(rows[mid].timestamp) < minutes) low = mid + 1; else high = mid;
+        }
+        const a = rows[Math.max(0, low - 1)], b = rows[Math.min(rows.length - 1, low)];
+        selectedTime = Math.abs(minuteAt(a.timestamp) - minutes) < Math.abs(minuteAt(b.timestamp) - minutes) ? a.timestamp : b.timestamp;
+        for (const update of chartUpdates.values()) update(selectedTime);
+        renderSelectionSummary();
+        renderNodeDetail();
+      }
+      svg.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        dragging = event.pointerId;
+        svg.setPointerCapture?.(event.pointerId);
+        selectAt(event);
+      });
+      svg.addEventListener("pointermove", event => {
+        if (dragging === event.pointerId) selectAt(event);
+      });
+      svg.addEventListener("pointerup", event => {
+        if (dragging === event.pointerId) dragging = null;
+        if (svg.hasPointerCapture?.(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+      });
+      svg.addEventListener("pointercancel", () => { dragging = null; });
+      // Older Android WebViews can lack pointer events; use touch events instead.
+      if (typeof PointerEvent === "undefined") {
+        svg.addEventListener("touchstart", event => {
+          event.preventDefault(); selectAt(event.touches[0]);
+        }, {passive: false});
+        svg.addEventListener("touchmove", event => {
+          event.preventDefault(); selectAt(event.touches[0]);
+        }, {passive: false});
+      }
+    }
+    function renderCharts() {
+      chartUpdates.clear();
+      if (chartMode === "combined") {
+        drawChart("powerChart", visibleRows, ["Load_P", "Battery_P", "Panel_P"]);
+        drawChart("combinedSocChart", visibleRows, ["SOC"]);
+      } else {
+        for (const [id, field] of [["loadChart", "Load_P"], ["batteryChart", "Battery_P"],
+          ["solarChart", "Panel_P"], ["socChart", "SOC"]]) drawChart(id, visibleRows, [field]);
+      }
+      if (selectedTime !== null)
+        for (const update of chartUpdates.values()) update(selectedTime);
+      renderSelectionSummary();
+    }
+    function addNotice(text) {
+      const p = document.createElement("p");
+      p.className = "notice"; p.textContent = text;
+      $("quality").appendChild(p);
+    }
+    const pick = (item, ...keys) => {
+      for (const key of keys) if (item && numeric(item[key])) return item[key];
+      return null;
+    };
+    const fmtItem = (value, digits, unit) => numeric(value)
+      ? `${number(value, digits)}${unit ? ` ${unit}` : ""}` : "—";
+    function detailRow() {
+      if (selectedTime !== null && visibleRows.length) {
+        const picked = rowNear(visibleRows, selectedTime);
+        if (picked) return picked;
+      }
+      return (source === "Firebase en línea" ? liveRow : liveRow || latestHistory(activeBank)) || null;
+    }
+    function nodeDetail(row) {
+      const item = row && row.raw ? row.raw : {};
+      const bank2 = activeBank === "BANCO_2";
+      if (activeNode === "panel") {
+        const items = [
+          ["Voltaje PV1", fmtItem(pick(item, "PV1_V", "pv1_v"), 1, "V")],
+          ["Corriente PV1", fmtItem(pick(item, "PV1_I", "pv1_a"), 2, "A")],
+          ["Potencia PV1", fmtItem(pick(item, "PV1_P", "pv1_w"), 0, "W")],
+        ];
+        if (!bank2) items.push(["Potencia PV total", fmtItem(pick(item, "PV_P", "pv_w"), 0, "W")]);
+        return {
+          title: "Paneles",
+          items,
+          note: bank2 ? "Voltaje y corriente medidos por el MPPT en PV1."
+            : "Voltaje, corriente y potencia reportados por el inversor SRNE.",
+        };
+      }
+      if (activeNode === "battery") {
+        if (bank2) return {
+          title: "Batería",
+          items: [
+            ["Voltaje", fmtItem(pick(item, "Vbat"), 1, "V")],
+            ["Corriente de carga", fmtItem(pick(item, "Charge_I"), 2, "A")],
+            ["Potencia de carga", fmtItem(pick(item, "Charge_P_est"), 1, "W")],
+            ["SOC", fmtItem(pick(item, "SOC"), 0, "%")],
+            ["Corriente estimada de descarga", fmtItem(pick(item, "Inverter_draw_est_A"), 2, "A")],
+            ["Balance estimado", fmtItem(pick(item, "Bat_net_est_W"), 1, "W")],
+          ],
+          note: "Vbat y corriente de carga son medidas del MPPT. La descarga del inversor y el balance son estimaciones (η 89 %, reposo 6.15 W).",
+        };
+        return {
+          title: "Batería",
+          items: [
+            ["Voltaje", fmtItem(pick(item, "Vbat", "bat_v"), 1, "V")],
+            ["Corriente", fmtItem(pick(item, "Ibat", "bat_a"), 1, "A")],
+            ["Potencia", fmtItem(row && row.Battery_P, 0, "W")],
+            ["SOC", fmtItem(pick(item, "SOC", "bat_soc"), 0, "%")],
+            ["Temperatura", fmtItem(pick(item, "Tbat", "bat_temp_c"), 1, "°C")],
+          ],
+          note: "Vbat e Ibat medidos por el inversor SRNE. Potencia con signo: positiva al descargar.",
+        };
+      }
+      if (activeNode === "load") {
+        if (bank2) return {
+          title: "Consumo AC",
+          items: [
+            ["Voltaje", fmtItem(pick(item, "Load_V"), 1, "V")],
+            ["Corriente", fmtItem(pick(item, "Load_I"), 2, "A")],
+            ["Potencia activa", fmtItem(pick(item, "Load_P"), 1, "W")],
+            ["Factor de potencia", fmtItem(pick(item, "Load_PF"), 2, "")],
+            ["Frecuencia", fmtItem(pick(item, "Load_Hz"), 1, "Hz")],
+            ["Energía acumulada", fmtItem(pick(item, "Load_E_Wh"), 0, "Wh")],
+          ],
+          note: "Todo medido por el PZEM-004T en la salida AC del inversor.",
+        };
+        return {
+          title: "Consumo AC",
+          items: [
+            ["Voltaje", fmtItem(pick(item, "Inv_V", "inv_v"), 1, "V")],
+            ["Corriente", fmtItem(pick(item, "Load_I", "load_a"), 1, "A")],
+            ["Potencia activa", fmtItem(pick(item, "Load_P", "load_w"), 0, "W")],
+            ["Potencia aparente", fmtItem(pick(item, "Load_VA", "load_va"), 0, "VA")],
+            ["Factor de potencia", fmtItem(pick(item, "Load_PF", "load_pf"), 2, "")],
+            ["Frecuencia", fmtItem(pick(item, "Inv_Hz", "inv_hz"), 1, "Hz")],
+          ],
+          note: "Medido por el inversor SRNE en su salida AC.",
+        };
+      }
+      return null;
+    }
+    function renderNodeDetail() {
+      const detail = activeNode ? nodeDetail(detailRow()) : null;
+      $("nodeDetail").hidden = !detail;
+      for (const node of document.querySelectorAll(".energy-node[data-node]"))
+        node.setAttribute("aria-expanded", String(node.dataset.node === activeNode));
+      if (!detail) return;
+      const row = detailRow();
+      $("detailTitle").textContent = detail.title;
+      $("detailTime").textContent = row ? dateTime(row.timestamp) : "Sin lectura";
+      const grid = $("detailGrid");
+      grid.replaceChildren();
+      for (const [label, value] of detail.items) {
+        const box = document.createElement("div");
+        box.className = "detail-item";
+        const name = document.createElement("span");
+        name.textContent = label;
+        const val = document.createElement("strong");
+        val.textContent = value;
+        box.appendChild(name);
+        box.appendChild(val);
+        grid.appendChild(box);
+      }
+      $("detailNote").textContent = detail.note;
+    }
+    function renderFlow(row, active) {
+      const panel = active && row && numeric(row.Panel_P) && row.Panel_P > 1;
+      const discharge = active && row && numeric(row.Battery_P) && row.Battery_P > 1;
+      const charge = active && panel && numeric(row.Battery_P) && row.Battery_P < -1;
+      const load = active && row && numeric(row.Load_P) && row.Load_P > 1;
+      $("solarStream").classList.toggle("is-active", Boolean(panel));
+      $("batteryStream").classList.toggle("is-active", Boolean(discharge || charge));
+      $("batteryStream").classList.toggle("is-reverse", Boolean(charge));
+      $("loadStream").classList.toggle("is-active", Boolean(load));
+      $("flowTime").textContent = row ? `${source === "Firebase en línea" ? "Última lectura" : "Registro guardado"} · ${dateTime(row.timestamp)}` : "Esperando lectura";
+      $("inverterState").textContent = active ? "Lectura reciente" : row ? "Datos no recientes" : "Sin lectura";
+      $("flowCaption").textContent = activeBank === "BANCO_2" && active
+        ? "Balance de batería estimado con la corriente del MPPT menos el consumo del inversor; consumo AC medido por PZEM."
+        : !active
+        ? "Flujo detenido: sin datos en vivo recientes. Los valores visibles son la última lectura disponible."
+        : charge ? "PV1 aporta energía y la batería carga. Las líneas indican dirección, no porcentajes de reparto."
+        : discharge ? "PV1 y/o batería aportan energía. Las líneas indican dirección, no porcentajes de reparto."
+        : "Dirección orientativa según potencias medidas; no representa un balance energético calculado.";
+    }
+    function renderConnection() {
+      renderBankCards();
+      const online = source === "Firebase en línea" && Boolean(liveTimer);
+      const age = liveRow ? Date.now() - liveRow.timestamp : Infinity;
+      const active = online && liveReachable && age >= -30000 && age <= LIVE_MAX_AGE;
+      const state = !online || !liveReachable || !liveLoaded ? "unknown" : active ? "active" : "stale";
+      $("connection").dataset.state = state;
+      $("connectionLabel").textContent = state === "active" ? "Conectada"
+        : state === "stale" ? "Desconectada" : "Sin verificar";
+      $("connectionTime").textContent = !online ? "Datos de un archivo, sin conexión en vivo"
+        : !liveReachable ? "Sin conexión con Firebase"
+        : !liveLoaded ? "Conectando con Firebase"
+        : liveRow ? `Última lectura: ${dateTime(liveRow.timestamp)} · umbral: 45 s`
+        : "No hay lectura en /vivo";
+      renderFlow(source === "Firebase en línea" ? liveRow : liveRow || latestHistory(activeBank), active);
+      renderAlarms();
+    }
+    function renderLive() {
+      const row = source === "Firebase en línea" ? liveRow : liveRow || latestHistory(activeBank);
+      const bank2 = activeBank === "BANCO_2";
+      $("batteryHeading").textContent = bank2 ? "Balance de batería estimado" : "Potencia de batería";
+      $("batteryDescription").textContent = bank2 ? "W · descarga (+) / carga (−), estimado" : "W · Vbat × Ibat, con signo";
+      $("batteryLegend").textContent = bank2 ? "Batería (est.)" : "Batería";
+      $("panelNow").textContent = row && numeric(row.Panel_P) ? `${number(row.Panel_P, 0)} W` : "—";
+      $("batteryNow").textContent = row && numeric(row.Battery_P) ? `${Math.round(row.Battery_P) > 0 ? "+" : ""}${number(row.Battery_P, 0)} W` : "—";
+      $("loadNow").textContent = row && numeric(row.Load_P) ? `${number(row.Load_P, 0)} W` : "—";
+      $("soc").textContent = row && numeric(row.SOC) ? `${number(row.SOC, 0)} %` : "—";
+      $("socTime").textContent = row ? dateTime(row.timestamp) : "Sin lectura en vivo";
+      $("batterySoc").textContent = row && numeric(row.SOC) ? `SOC ${number(row.SOC, 0)} %` : "SOC —";
+      $("panelOrigin").textContent = bank2 ? "MPPT" : "PV1";
+      $("loadTime").textContent = bank2 ? "PZEM · salida AC" : "Salida AC";
+      $("batteryTime").textContent = row && numeric(row.Battery_P)
+        ? bank2 ? row.Battery_P > 0 ? "Descarga estimada" : row.Battery_P < 0 ? "Carga estimada" : "Sin intercambio"
+          : row.Battery_P > 0 ? "Descargando" : row.Battery_P < 0 ? "Cargando" : "Sin intercambio" : "Sin dato";
+      renderConnection();
+      renderNodeDetail();
+    }
+    function render() {
+      renderLive();
+      const {start, end} = dayBounds($("day").value);
+      $("nextDay").disabled = $("day").value >= dayKey(Date.now());
+      visibleRows = allRows.filter(row => row.bank === activeBank && row.timestamp >= start && row.timestamp < end);
+      $("dayRange").textContent = `${$("day").value.split("-").reverse().join("/")} · 00:00 — 24:00 (hora local)`;
+      $("csv").disabled = !visibleRows.length;
+      renderNodeDetail();
+      const rows = visibleRows;
+      $("count").textContent = number(rows.length, 0);
+      $("period").textContent = "00:00 — 24:00 · hora local";
+      renderCharts();
+      renderEnergy(rows);
+      $("daily").replaceChildren(); $("quality").replaceChildren();
+      if (!visibleRows.length) {
+        addNotice(`${emptyDayText()}${emptyDayText().endsWith("…") ? "" : "."}`);
+        return;
+      }
+      const loads = rows.map(row => row.Load_P).filter(numeric);
+      const solar = rows.map(row => row.Panel_P).filter(numeric);
+      const values = [$("dayRange").textContent.split(" · ")[0], number(rows.length, 0),
+        loads.length ? `${number(loads.reduce((a, b) => a + b, 0) / loads.length, 0)} W` : "—",
+        loads.length ? `${number(loads.reduce((a, b) => Math.max(a, b)), 0)} W` : "—",
+        solar.length ? `${number(solar.reduce((a, b) => Math.max(a, b)), 0)} W` : "—"];
+      const tr = document.createElement("tr");
+      for (const value of values) { const td = document.createElement("td"); td.textContent = value; tr.appendChild(td); }
+      $("daily").appendChild(tr);
+      const gaps = [];
+      for (let i = 1; i < rows.length; i++) {
+        const duration = rows[i].timestamp - rows[i - 1].timestamp;
+        if (rows[i].bank !== rows[i - 1].bank || duration > MAX_GAP)
+          gaps.push({at: rows[i - 1].timestamp, duration});
+      }
+      addNotice(`${number(rows.length, 0)} lecturas de ${activeBank}; ${gaps.length} cortes de más de 10 minutos.`);
+      if (gaps.length) {
+        const longest = gaps.reduce((a, b) => a.duration > b.duration ? a : b);
+        addNotice(`Corte mayor: ${number(longest.duration / 3600000, 1)} horas a partir de ${dateTime(longest.at)}. El intervalo queda vacío en las gráficas.`);
+      }
+      const missing = rows.filter(row => row.Load_P === null).length;
+      if (missing) addNotice(`${missing} lecturas sin potencia de carga; no se convierten en cero.`);
+      const missingPv = rows.filter(row => row.Panel_P === null).length;
+      if (missingPv) addNotice(`${missingPv} lecturas sin potencia de paneles; la energía generada queda incompleta.`);
+      const pvTotal = rows.map(row => row.PV_P).filter(numeric);
+      const pv1 = rows.map(row => row.PV1_P).filter(numeric);
+      if (pvTotal.length && pvTotal.every(value => value === 0) && pv1.some(value => value > 0))
+        addNotice("PV_P marca 0 W aunque PV1_P registra generación. Se representa PV1_P, no el total incorrecto.");
+      if (rows.length === 1) addNotice("Una sola muestra no permite calcular tendencias.");
+      if (activeBank === "BANCO_2")
+        addNotice("El balance de batería es una estimación: corriente de carga del MPPT menos consumo del inversor (η 89 %, reposo 6.15 W). No es una medición directa de corriente de batería.");
+    }
+    $("csv").addEventListener("click", () => {
+      if (!visibleRows.length) return;
+      const columns = ["fecha_local", "timestamp", "banco_id", ...FIELDS];
+      const escape = value => `"${String(value ?? "").replaceAll('"', '""')}"`;
+      const lines = [columns.join(",")];
+      for (const row of visibleRows) lines.push([
+        escape(dateTime(row.timestamp)), row.timestamp, escape(row.bank),
+        ...FIELDS.map(field => row[field] ?? "")
+      ].join(","));
+      const blob = new Blob(["\ufeff", lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `ada-fv-${activeBank.toLowerCase()}-filtrado.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    startMonitoring();
+  </script>
+</body>
+</html>
