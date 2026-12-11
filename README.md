@@ -15,6 +15,8 @@ No se necesita usuario ni contraseña, solo conexión a Internet.
 - **En un teléfono Android:** abrir [ada-fv-monitor.apk](app/ada-fv-monitor.apk), pulsar el botón de descarga e instalarlo.
 - **En un computador:** abrir [analisis_srne.html](app/visor/analisis_srne.html), pulsar el botón de descarga y abrir el archivo descargado con el navegador. GitHub muestra el código, no la página.
 
+**Para revisar todos los datos:** el historial completo está en [datos](datos/) y el significado de cada variable en [VARIABLES.md](VARIABLES.md).
+
 ## Cómo funciona
 
 ```mermaid
@@ -82,4 +84,6 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 | [banco_2_mppt](banco_2_mppt/) | Componentes, conexiones y firmware del BANCO_2 |
 | [pcb](pcb/) | Esquemáticos y placas en KiCad |
 | [app](app/) | App Android y visor web |
+| [datos](datos/) | Historial completo en CSV |
+| [VARIABLES.md](VARIABLES.md) | Significado, unidad y origen de cada variable |
 | [fotos](fotos/) | Capturas de la app; las fotos del montaje se agregarán aquí |

@@ -162,7 +162,7 @@
         <h1>Monitor solar</h1>
         <p class="muted sub">Consumo, potencia de batería y generación de paneles. Cada gráfica cubre el día completo, de 00:00 a 24:00; donde no hay lecturas, no se dibuja una línea.</p>
       </div>
-      <div class="actions"><button id="csv" disabled>Descargar CSV filtrado</button></div>
+      <div class="actions"><button id="csv" disabled>Descargar CSV del día</button></div>
     </header>
 
     <section class="panel source" aria-label="Origen de datos">
@@ -284,6 +284,11 @@
     const BASE = "https://prueba---srne-1-default-rtdb.firebaseio.com";
     const NS = "http://www.w3.org/2000/svg";
     const FIELDS = ["SOC", "Vbat", "Ibat", "Load_P", "PV1_P", "PV_P", "Battery_P", "Panel_P"];
+    // Every variable published by each bank; same names as the CSV files of the repository.
+    const EXPORT_FIELDS = {
+      BANCO_1: "SOC Vbat Ibat Tbat PV1_V PV1_I PV1_P PV2_V PV2_I PV2_P PV_P Carga Chg_P Estado Grid_V Grid_I Grid_Hz Inv_V Inv_I Inv_Hz Load_I Load_PF Load_P Load_VA Load_Pct T_DCDC T_DCAC T_Trafo T_Amb PV_hoy Load_hoy".split(" "),
+      BANCO_2: "mppt_ok pzem_ok SOC Vbat Charge_I Charge_P_est PV1_V PV1_I PV1_P Load_V Load_I Load_P Load_PF Load_Hz Load_E_Wh PZEM_alarm_raw Inverter_draw_est_A Bat_net_est_A Bat_net_est_W Bat_mode_est".split(" "),
+    };
     const ALIASES = {SOC: "bat_soc", Vbat: "bat_v", Ibat: "bat_a",
       Load_P: "ac_out_w", PV1_P: "pv1_w", PV_P: "pv_w"};
     const UNITS = {SOC: "%", Load_P: "W", Battery_P: "W", Panel_P: "W"};
@@ -1055,16 +1060,18 @@
     }
     $("csv").addEventListener("click", () => {
       if (!visibleRows.length) return;
-      const columns = ["fecha_local", "timestamp", "banco_id", ...FIELDS];
+      const fields = EXPORT_FIELDS[activeBank] || FIELDS;
+      const day = new Date(visibleRows[0].timestamp).toLocaleDateString("sv-SE");
+      const columns = ["fecha_local", "timestamp", "banco_id", ...fields];
       const escape = value => `"${String(value ?? "").replaceAll('"', '""')}"`;
       const lines = [columns.join(",")];
       for (const row of visibleRows) lines.push([
         escape(dateTime(row.timestamp)), row.timestamp, escape(row.bank),
-        ...FIELDS.map(field => row[field] ?? "")
+        ...fields.map(field => row.raw[field] ?? "")
       ].join(","));
       const blob = new Blob(["\ufeff", lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
       const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `ada-fv-${activeBank.toLowerCase()}-filtrado.csv`; a.click();
+      a.href = url; a.download = `ada-fv-${activeBank.toLowerCase()}-${day}.csv`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     startMonitoring();
