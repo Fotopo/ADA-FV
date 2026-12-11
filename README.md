@@ -1,4 +1,4 @@
-# ADA-FV — Monitoreo de aulas fotovoltaicas
+# ADA-FV — Arquitectura de Datos para Aulas Fotovoltaicas
 
 Prototipo que mide, en tiempo real, cuánta energía generan y consumen las Aulas Abiertas Sostenibles de la Universidad del Magdalena.
 
