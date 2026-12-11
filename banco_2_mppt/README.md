@@ -2,12 +2,19 @@
 
 Aquí el regulador y el inversor son equipos separados, y el inversor no tiene puerto de datos. Por eso se usan dos fuentes: el MPPT informa sobre paneles y batería, y un PZEM-004T mide el consumo en la salida AC.
 
+## Tablero
+
+![Plano del tablero del BANCO_2](tablero.png)
+
+Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición. La función del interruptor de dos polos está por confirmar en campo.
+
 ## Componentes
 
 | Componente | Función |
 |---|---|
-| Regulador MPPT con puerto RS485 | Mide paneles y batería |
-| Inversor sencillo de 12 V | Alimenta las cargas AC |
+| Regulador MPPT PROCET Scientific ML4860, 60 A | Carga la batería; mide paneles y batería |
+| Inversor BELTTT de 12 V, 600 W | Alimenta las cargas AC |
+| Batería Oetion NPD12-200Ah, 12 V y 200 Ah, plomo-ácido | Almacena la energía |
 | PZEM-004T v3.0 | Mide voltaje, corriente, potencia y energía AC |
 | ESP32-C5 GOOUUU | Lee los dos equipos y envía los datos por Wi-Fi |
 | Módulo MAX485, a 5 V | Adapta la señal del MPPT a la ESP32 |

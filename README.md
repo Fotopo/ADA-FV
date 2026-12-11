@@ -30,13 +30,18 @@ Cada banco tiene un nodo ESP32 que lee los equipos, publica una lectura cada 5 s
 
 ## Los dos bancos
 
+| BANCO_1 | BANCO_2 |
+|---|---|
+| ![Tablero del BANCO_1](banco_1_srne/tablero.png) | ![Tablero del BANCO_2](banco_2_mppt/tablero.png) |
+
 Se probaron los dos tipos de instalación que existen en las aulas:
 
 | | [BANCO_1](banco_1_srne/) | [BANCO_2](banco_2_mppt/) |
 |---|---|---|
-| Instalación | Inversor multifunción SRNE HF2430U80-H | Regulador MPPT e inversor sencillo, separados |
+| Instalación | Inversor multifunción SRNE HF2430U80-H | Regulador MPPT PROCET ML4860 e inversor BELTTT de 600 W |
 | Cómo se mide | El inversor entrega todos los datos por RS485 | MPPT por RS485 y medidor PZEM-004T para el consumo |
-| Batería | Medida por el inversor | Balance **estimado**; el inversor no tiene puerto de datos |
+| Batería | Litio, 25,6 V y 200 Ah | Plomo-ácido, 12 V y 200 Ah |
+| Dato de batería | Medido por el inversor | Balance **estimado**; el inversor no tiene puerto de datos |
 | Publica desde | 17 de noviembre de 2026 | 7 de diciembre de 2026 |
 
 ## Resultados
@@ -80,8 +85,8 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 
 | Carpeta | Qué tiene |
 |---|---|
-| [banco_1_srne](banco_1_srne/) | Componentes, conexiones y firmware del BANCO_1 |
-| [banco_2_mppt](banco_2_mppt/) | Componentes, conexiones y firmware del BANCO_2 |
+| [banco_1_srne](banco_1_srne/) | Tablero, componentes, conexiones y firmware del BANCO_1 |
+| [banco_2_mppt](banco_2_mppt/) | Tablero, componentes, conexiones y firmware del BANCO_2 |
 | [pcb](pcb/) | Esquemáticos y placas en KiCad |
 | [app](app/) | App Android y visor web |
 | [datos](datos/) | Historial completo en CSV |

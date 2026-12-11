@@ -4,6 +4,10 @@ Lo más reciente va primero. Las fechas anteriores a diciembre se reconstruyeron
 
 ## Diciembre de 2026
 
+### 11 de diciembre: planos de los tableros
+
+- Vista frontal, lista de componentes y diagrama unifilar de los dos bancos.
+
 ### 10 de diciembre: lecturas del MPPT durante el día
 
 - **Problema:** el BANCO_2 perdía los datos de paneles y batería. El historial mostró que las lecturas fallaban todos los días mientras había sol y volvían de noche.

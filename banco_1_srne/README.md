@@ -2,11 +2,18 @@
 
 El inversor SRNE HF2430U80-H ya mide paneles, batería y consumo. El nodo le pide esos datos por RS485 y los publica.
 
+## Tablero
+
+![Plano del tablero del BANCO_1](tablero.png)
+
+Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición. Los valores entre corchetes están por confirmar en campo.
+
 ## Componentes
 
 | Componente | Función |
 |---|---|
 | Inversor SRNE HF2430U80-H, 3000 W | Equipo medido |
+| Batería de litio GreenPoint, 25,6 V y 200 Ah | Almacena la energía |
 | ESP32-C5 MINI | Lee los datos y los envía por Wi-Fi |
 | Conversor RS485 DevEBox, a 3,3 V | Adapta la señal del inversor a la ESP32 |
 
