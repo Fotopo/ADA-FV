@@ -6,7 +6,7 @@ Aquí el regulador y el inversor son equipos separados, y el inversor no tiene p
 
 ![Plano del tablero del BANCO_2](tablero.png)
 
-Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición. La función del interruptor de dos polos está por confirmar en campo.
+Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición.
 
 ## Componentes
 

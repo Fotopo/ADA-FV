@@ -6,7 +6,7 @@ El inversor SRNE HF2430U80-H ya mide paneles, batería y consumo. El nodo le pid
 
 ![Plano del tablero del BANCO_1](tablero.png)
 
-Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición. Los valores entre corchetes están por confirmar en campo.
+Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición. Falta confirmar en campo cuáles protecciones son AC y cuáles DC.
 
 ## Componentes
 
