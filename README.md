@@ -8,6 +8,13 @@ Proyecto de grado de **Carlos Forero, Sebastián Martínez y Ricardo Franco**.
 
 ![App mostrando el BANCO_1 en vivo](fotos/capturas_app/banco_1_en_vivo.png)
 
+## Ver los datos en vivo
+
+No se necesita usuario ni contraseña, solo conexión a Internet.
+
+- **En un teléfono Android:** abrir [ada-fv-monitor.apk](app/ada-fv-monitor.apk), pulsar el botón de descarga e instalarlo.
+- **En un computador:** abrir [analisis_srne.html](app/visor/analisis_srne.html), pulsar el botón de descarga y abrir el archivo descargado con el navegador. GitHub muestra el código, no la página.
+
 ## Cómo funciona
 
 ```mermaid
