@@ -15,6 +15,8 @@ No se necesita usuario ni contraseña, solo conexión a Internet.
 - **En un teléfono Android:** abrir [ada-fv-monitor.apk](app/ada-fv-monitor.apk), pulsar el botón de descarga e instalarlo.
 - **En un computador:** abrir [analisis_srne.html](app/visor/analisis_srne.html), pulsar el botón de descarga y abrir el archivo descargado con el navegador. GitHub muestra el código, no la página.
 
+**Si un término técnico no queda claro,** está explicado en el [glosario](GLOSARIO.md).
+
 **Para revisar todos los datos:** el historial completo está en [datos](datos/) y el significado de cada variable en [VARIABLES.md](VARIABLES.md).
 
 ## Cómo funciona
@@ -109,5 +111,6 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 | [app](app/) | App Android y visor web |
 | [datos](datos/) | Historial completo en CSV |
 | [FICHA_TECNICA.md](FICHA_TECNICA.md) | Tiempos, tamaño de los datos, disponibilidad y fallas |
+| [GLOSARIO.md](GLOSARIO.md) | Significado de los términos técnicos |
 | [VARIABLES.md](VARIABLES.md) | Significado, unidad y origen de cada variable |
 | [fotos](fotos/) | Montaje real y capturas de la app |

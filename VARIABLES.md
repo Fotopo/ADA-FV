@@ -7,6 +7,8 @@ Qué significa cada dato que guardan los dos bancos. Los nombres son los mismos 
 - **Historial completo:** archivos CSV por semana en [datos](datos/). GitHub los muestra como tabla.
 - **Un día específico, incluido el de hoy:** botón "Descargar CSV del día" del [visor web](app/visor/analisis_srne.html). No está disponible en la app Android.
 
+Si un término no queda claro, está explicado en el [glosario](GLOSARIO.md).
+
 Todos los registros incluyen `fecha_hora` (hora de Colombia) y `timestamp` (milisegundos desde 1970, UTC). Una celda vacía significa que esa variable no se pudo leer; no equivale a cero.
 
 ## Cómo se leen los registros
@@ -57,30 +59,46 @@ El inversor SRNE entrega todos estos valores por Modbus.
 | `T_DCDC`, `T_DCAC`, `T_Trafo`, `T_Amb` | Temperaturas internas: etapa DC-DC, etapa DC-AC, transformador y ambiente | °C | `0x0220` a `0x0223` ×0,1 (con signo) |
 | `PV_hoy`, `Load_hoy` | Energía generada y consumida en el día, según el inversor | kWh | `0xF02F` ×0,1 · `0xF030` ×0,1 |
 
-### Códigos
+### Códigos de estado
 
-| Valor | `Estado` |
-|---|---|
-| 0 | Retardo de encendido |
-| 1 | En espera |
-| 2 | Inicialización |
-| 3 | Arranque suave |
-| 4 | Operación con la red |
-| 5 | Operación como inversor |
-| 6 | Cambio de inversor a red |
-| 7 | Cambio de red a inversor |
-| 8 | Activación de batería |
-| 9 | Apagado manual |
-| 10 | Falla |
+Dos variables del SRNE no son medidas sino **códigos**: el inversor envía un número y cada número representa una situación. La app y los CSV guardan el número; estas tablas dicen qué significa.
 
-| Valor | `Carga` |
-|---|---|
-| 0 | Sin carga |
-| 1 | Carga rápida |
-| 2 | Voltaje constante |
-| 4 | Flotación |
-| 6 | Activación de batería de litio |
-| 8 | Completa |
+#### `Estado`: qué está haciendo el inversor
+
+| Valor | Estado | Qué significa |
+|---|---|---|
+| 0 | Retardo de encendido | Acaba de encenderse y espera unos segundos antes de operar |
+| 1 | En espera | Está encendido pero no entrega energía a las cargas |
+| 2 | Inicialización | Revisa sus circuitos antes de arrancar |
+| 3 | Arranque suave | Sube el voltaje de salida de a poco, para no generar picos |
+| 4 | Operación con la red | Las cargas se alimentan de la red eléctrica, no de la batería |
+| 5 | Operación como inversor | Las cargas se alimentan desde la batería y los paneles |
+| 6 | Cambio de inversor a red | Está pasando de alimentar desde la batería a hacerlo desde la red |
+| 7 | Cambio de red a inversor | Está pasando de la red a la batería |
+| 8 | Activación de batería | Intenta reactivar una batería que se desconectó, por ejemplo por descarga profunda |
+| 9 | Apagado manual | Alguien lo apagó desde sus botones |
+| 10 | Falla | Detectó un problema y dejó de operar |
+
+**En los datos:** desde el 17 de noviembre, `Estado` siempre vale **5**. Es lo esperado: el aula no está conectada a la red eléctrica, así que el inversor siempre alimenta las cargas desde la batería y los paneles.
+
+#### `Carga`: en qué etapa está la carga de la batería
+
+Las baterías no se cargan a ritmo fijo: el cargador pasa por etapas para llenarlas sin dañarlas.
+
+| Valor | Etapa | Qué significa |
+|---|---|---|
+| 0 | Sin carga | El cargador está detenido |
+| 1 | Carga rápida | Entrega toda la corriente disponible mientras la batería está lejos de llenarse |
+| 2 | Voltaje constante | La batería está casi llena: se mantiene el voltaje fijo y la corriente baja de a poco |
+| 4 | Flotación | La batería está llena: se mantiene con una corriente mínima para compensar su descarga natural |
+| 6 | Activación de batería de litio | Intenta reactivar la batería después de que su protección interna la desconectó |
+| 8 | Completa | Terminó la carga |
+
+**En los datos aparecen solo 0, 1 y 2, y no siempre como se esperaría:**
+
+- **1 aparece también de noche, sin sol.** El inversor deja programada la carga rápida aunque no haya energía para cargar. Por eso `Carga` = 1 **no prueba** que la batería esté cargando: para saberlo hay que mirar `Ibat`, que es negativa cuando carga.
+- **0 aparece al mediodía con la batería al 100 %.** El cargador se detiene porque la batería ya está llena, aunque los paneles tengan sol.
+- **2 aparece pocas veces**, en la mañana, justo antes de llegar al 100 %.
 
 ### Variables que no conviene usar
 
