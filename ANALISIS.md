@@ -10,12 +10,13 @@ Las cifras y gráficas se calcularon con los CSV de [datos](datos/), con un scri
 |---|---|
 | Energía generada | 54,9 kWh en 24 días; mediana de 1,6 kWh por día |
 | Energía consumida | 38,3 kWh en 24 días; mediana de 0,8 kWh por día |
+| Consumo promedio por día | 3,2 kWh con clases; 0,5 kWh sin clases |
 | Día de mayor consumo | 19 de noviembre: 5,1 kWh |
 | Potencia máxima de los paneles | 1058 W, el 19 de noviembre |
 | Días en que la batería llegó al 100 % | 22 de 24 |
 
 1. **Los paneles producen lo que se consume, no lo que podrían dar.** Cuando la batería se llena, el inversor frena los paneles.
-2. **El consumo bajó mucho desde el 28 de noviembre.**
+2. **El consumo bajó mucho desde el 28 de noviembre,** porque terminaron las actividades del semestre.
 3. **El SOC que reporta el inversor no sirve para medir energía:** se calcula a partir del voltaje, porque el inversor no se comunica con el BMS de la batería.
 
 ## 1. Energía por día
@@ -24,7 +25,7 @@ Las cifras y gráficas se calcularon con los CSV de [datos](datos/), con un scri
 
 La energía diaria sale de los contadores del propio inversor (`PV_hoy` y `Load_hoy`), que tienen resolución de 0,1 kWh. Calculada con las lecturas de cada 5 minutos, da una diferencia mediana de 0,18 kWh por día: las lecturas espaciadas no captan todos los picos de potencia.
 
-**El consumo bajó desde el 28 de noviembre:** pasó de entre 2 y 5 kWh diarios a menos de 1 kWh. La generación bajó con él, por lo que se explica en el punto 2. La causa del menor consumo no está registrada; puede ser un menor uso del aula.
+**El consumo bajó desde el 28 de noviembre:** pasó de entre 2 y 5 kWh diarios a menos de 1 kWh. La generación bajó con él, por lo que se explica en el punto 2. Coincide con el fin de las actividades del semestre: desde entonces el aula no tiene uso continuo. Por eso los datos cubren dos situaciones distintas, con clases (18 al 27 de noviembre) y sin clases (desde el 28 de noviembre).
 
 <details>
 <summary>Valores por día</summary>
@@ -94,14 +95,15 @@ Con la capacidad nominal de la batería (25,6 V × 200 Ah = 5,12 kWh) y suponien
 
 | Escenario | Consumo diario | Días sin sol |
 |---|---|---|
-| Consumo promedio de los 24 días | 1,6 kWh | 2,6 días |
-| Día de mayor consumo | 5,1 kWh | 0,8 días |
+| Promedio con clases (18 al 27 nov) | 3,2 kWh | 1,3 días |
+| Promedio sin clases (desde el 28 nov) | 0,5 kWh | 8,4 días |
+| Día de mayor consumo (19 nov) | 5,1 kWh | 0,8 días |
 
-Es una **cota optimista**: no incluye lo que consume el propio inversor, que no se pudo medir. La corriente de la batería tiene resolución de 0,1 A (unos 2,6 W) y de noche marca 0 A con cargas de 6 W, así que no capta consumos pequeños.
+Es una **cota optimista**: no incluye lo que consume el propio inversor, que no se pudo medir. Pesa sobre todo sin clases: con apenas 0,5 kWh de cargas al día, el consumo propio del inversor puede ser comparable, así que los 8,4 días son el valor menos confiable de la tabla. La corriente de la batería tiene resolución de 0,1 A (unos 2,6 W) y de noche marca 0 A con cargas de 6 W, así que no capta consumos pequeños.
 
 ## Limitaciones
 
-- Son 24 días, todos de noviembre y diciembre. Faltan otras épocas del año.
+- Son 24 días, todos de noviembre y diciembre, y solo 10 con clases. Faltan otras épocas del año y más semanas de uso normal.
 - La energía generada está limitada por la batería llena (punto 2).
 - El SOC no mide energía, porque el inversor no está comunicado con el BMS (punto 3).
 - El consumo propio del inversor no se conoce.

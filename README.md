@@ -93,7 +93,7 @@ La app se actualiza cada 15 s. Tiempos, consumo de datos, límites de Firebase y
 En el [análisis de los primeros 24 días del BANCO_1](ANALISIS.md):
 
 - **Los paneles producen lo que se consume, no lo que podrían dar:** cuando la batería se llena, el inversor los frena.
-- **El consumo bajó desde el 28 de noviembre**, de entre 2 y 5 kWh diarios a menos de 1 kWh.
+- **El consumo bajó desde el 28 de noviembre**, de entre 2 y 5 kWh diarios a menos de 1 kWh, porque terminaron las actividades del semestre.
 - **El SOC que reporta el inversor se calcula a partir del voltaje,** porque el inversor no está comunicado con el BMS de la batería. No sirve para medir su energía.
 
 ## Placas de circuito
