@@ -51,12 +51,12 @@ Límites del plan Spark según [la página de precios de Firebase](https://fireb
 
 ## Disponibilidad
 
-Porcentaje de las 288 lecturas diarias que llegaron al historial, contando solo días completos. Medido.
+Porcentaje de los 288 intervalos de 5 minutos de cada día que tienen al menos una lectura en el historial. Se cuentan intervalos y no filas, porque a veces entra una lectura extra (11 en total) y contar filas inflaría el resultado. Solo se usan días completos; se calculó con los CSV de [datos](datos/).
 
 | Banco | Días | Disponibilidad | Peor día |
 |---|---|---|---|
-| BANCO_1 | 18 nov al 11 dic de 2026 (24 días) | 98,3 % | 18 nov: 189 de 288 |
-| BANCO_2 | 8 al 11 dic de 2026 (4 días) | 99,7 % | 286 de 288 |
+| BANCO_1 | 18 nov al 11 dic de 2026 (24 días) | 98,2 % | 18 nov: 189 de 288 |
+| BANCO_2 | 8 al 11 dic de 2026 (4 días) | 99,2 % | 10 dic: 285 de 288 |
 
 Que llegue la lectura no garantiza que traiga todos los datos. En el BANCO_2 el MPPT respondió en el 71 % de las lecturas de esos días por la [falla del 10 de diciembre](AVANCES.md#10-de-diciembre-lecturas-del-mppt-durante-el-día). Desde la corrección respondió en las 425 lecturas guardadas hasta el 12 de diciembre.
 

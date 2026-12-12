@@ -82,7 +82,7 @@ Más días en [fotos/capturas_app](fotos/capturas_app/).
 | Guardado en el historial | Cada 5 min | Cada 5 min |
 | Tamaño de una lectura | ~850 bytes | ~200 bytes |
 | Historial por día | ~245 KB | ~56 KB |
-| Disponibilidad | 98,3 % en 24 días | 99,7 % en 4 días |
+| Disponibilidad | 98,2 % en 24 días | 99,2 % en 4 días |
 
 La app se actualiza cada 15 s. Tiempos, consumo de datos, límites de Firebase y qué pasa ante fallas en [FICHA_TECNICA.md](FICHA_TECNICA.md).
 
