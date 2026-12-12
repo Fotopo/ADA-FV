@@ -8,6 +8,8 @@ El inversor SRNE HF2430U80-H ya mide paneles, batería y consumo. El nodo le pid
 
 Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición. Falta confirmar en campo cuáles protecciones son AC y cuáles DC.
 
+**Aclaración:** el cable de comunicación BMS que aparece en el plano (ítem 18) **no está instalado ni se instalará**. La batería y el inversor tienen puerto para esa comunicación, pero el equipo decidió reservar el único puerto RS485 del inversor para el nodo ADA-FV. Por eso el inversor controla la batería solo por voltaje y estima el SOC a partir de él ([detalle](../ANALISIS.md#3-el-soc-se-calcula-a-partir-del-voltaje)).
+
 ## Componentes
 
 | Componente | Función |

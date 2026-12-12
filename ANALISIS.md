@@ -84,9 +84,9 @@ Hay tres señales de que no es una medida de la energía almacenada:
 - **Cae sin consumo.** Cuando termina la carga, en la tarde, baja del 100 % a cerca del 45 % en pocos minutos, con la corriente de la batería en cero.
 - **Avanza de 5 en 5 la mayor parte del tiempo.** El 96 % de las lecturas son múltiplos de 5.
 
-**Causa:** el inversor está configurado para controlar la batería por voltaje, sin comunicación con su BMS. Sin esa comunicación, el inversor no sabe cuánta energía entra y sale de la batería y estima el SOC con una tabla de voltajes. Si se habilitara la comunicación con el BMS, el SOC lo calcularía la propia batería midiendo la corriente, y sería mucho más confiable.
+**Causa:** el inversor está configurado para controlar la batería por voltaje, sin comunicación con su BMS. Sin esa comunicación, el inversor no sabe cuánta energía entra y sale de la batería y estima el SOC con una tabla de voltajes. La batería y el inversor tienen puerto para comunicarse, pero el equipo decidió reservar el único puerto RS485 del inversor para el nodo ADA-FV, así que esa configuración es definitiva. Con comunicación por BMS, el SOC lo calcularía la propia batería midiendo la corriente.
 
-**Consecuencia:** el SOC sirve como indicador aproximado, pero **no para calcular cuánta energía tiene la batería** ni la autonomía.
+**Consecuencia:** el SOC sirve como indicador aproximado, pero **no para calcular cuánta energía tiene la batería** ni la autonomía. Para eso conviene usar los contadores de energía del inversor (`PV_hoy` y `Load_hoy`) y el voltaje de la batería.
 
 ## Autonomía
 
