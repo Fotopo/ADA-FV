@@ -34,7 +34,7 @@ El inversor SRNE entrega todos estos valores por Modbus.
 
 | Variable | Significado | Unidad | Registro |
 |---|---|---|---|
-| `SOC` | Estado de carga de la batería | % | `0x0100` |
+| `SOC` | Estado de carga de la batería, estimado por el inversor a partir del voltaje ([detalle](ANALISIS.md#3-el-soc-se-calcula-a-partir-del-voltaje)) | % | `0x0100` |
 | `Vbat` | Voltaje de la batería | V | `0x0101` ×0,1 |
 | `Ibat` | Corriente de la batería: **positiva al descargar, negativa al cargar** | A | `0x0102` ×0,1 (con signo) |
 | `Tbat` | Temperatura de la batería | °C | `0x0103` ×0,1 (con signo) |

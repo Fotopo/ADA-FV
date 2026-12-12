@@ -16,7 +16,7 @@ Las cifras y gráficas se calcularon con los CSV de [datos](datos/), con un scri
 
 1. **Los paneles producen lo que se consume, no lo que podrían dar.** Cuando la batería se llena, el inversor frena los paneles.
 2. **El consumo bajó mucho desde el 28 de noviembre.**
-3. **El SOC que reporta el inversor no sirve para medir energía:** se calcula a partir del voltaje.
+3. **El SOC que reporta el inversor no sirve para medir energía:** se calcula a partir del voltaje, porque el inversor no se comunica con el BMS de la batería.
 
 ## 1. Energía por día
 
@@ -84,6 +84,8 @@ Hay tres señales de que no es una medida de la energía almacenada:
 - **Cae sin consumo.** Cuando termina la carga, en la tarde, baja del 100 % a cerca del 45 % en pocos minutos, con la corriente de la batería en cero.
 - **Avanza de 5 en 5 la mayor parte del tiempo.** El 96 % de las lecturas son múltiplos de 5.
 
+**Causa:** el inversor está configurado para controlar la batería por voltaje, sin comunicación con su BMS. Sin esa comunicación, el inversor no sabe cuánta energía entra y sale de la batería y estima el SOC con una tabla de voltajes. Si se habilitara la comunicación con el BMS, el SOC lo calcularía la propia batería midiendo la corriente, y sería mucho más confiable.
+
 **Consecuencia:** el SOC sirve como indicador aproximado, pero **no para calcular cuánta energía tiene la batería** ni la autonomía.
 
 ## Autonomía
@@ -101,5 +103,5 @@ Es una **cota optimista**: no incluye lo que consume el propio inversor, que no 
 
 - Son 24 días, todos de noviembre y diciembre. Faltan otras épocas del año.
 - La energía generada está limitada por la batería llena (punto 2).
-- El SOC no mide energía (punto 3).
+- El SOC no mide energía, porque el inversor no está comunicado con el BMS (punto 3).
 - El consumo propio del inversor no se conoce.
