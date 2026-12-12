@@ -106,7 +106,7 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 
 ## Qué falta
 
-- Comprobar un ciclo completo de día y noche en el BANCO_2 con el firmware corregido.
+- Mudar el nodo del BANCO_2 a otro banco del mismo tipo: el inversor actual se protege con unos 200 W, aunque es de 600 W.
 - Verificar el encaje de los módulos y fabricar las placas.
 
 ## Contenido

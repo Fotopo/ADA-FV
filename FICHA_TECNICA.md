@@ -58,7 +58,7 @@ Porcentaje de los 288 intervalos de 5 minutos de cada día que tienen al menos u
 | BANCO_1 | 18 nov al 11 dic de 2026 (24 días) | 98,2 % | 18 nov: 189 de 288 |
 | BANCO_2 | 8 al 11 dic de 2026 (4 días) | 99,2 % | 10 dic: 285 de 288 |
 
-Que llegue la lectura no garantiza que traiga todos los datos. En el BANCO_2 el MPPT respondió en el 71 % de las lecturas de esos días por la [falla del 10 de diciembre](AVANCES.md#10-de-diciembre-lecturas-del-mppt-durante-el-día). Desde la corrección respondió en las 425 lecturas guardadas hasta el 12 de diciembre.
+Que llegue la lectura no garantiza que traiga todos los datos. En el BANCO_2 el MPPT respondió en el 71 % de las lecturas de esos días por la [falla del 10 de diciembre](AVANCES.md#10-de-diciembre-lecturas-del-mppt-durante-el-día). Desde la corrección respondió en todas las lecturas guardadas (433 hasta el 12 de diciembre), incluido un día completo, de día y de noche.
 
 ## Qué pasa cuando algo falla
 

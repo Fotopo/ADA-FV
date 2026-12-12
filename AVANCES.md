@@ -4,6 +4,13 @@ Lo más reciente va primero. Las fechas anteriores a diciembre se reconstruyeron
 
 ## Diciembre de 2026
 
+### 12 de diciembre: MPPT verificado y límite del inversor del BANCO_2
+
+- **MPPT:** desde la corrección del 10 de diciembre respondió en todas las lecturas guardadas (433), incluido el 11 de diciembre completo, de día y de noche. El problema quedó resuelto.
+- **Inversor BELTTT:** aunque es de 600 W, en las pruebas del equipo se protege al llegar a unos 200 W, solo con focos LED y una laptop, sin picos de corriente. Se revisaron las borneras y el calibre de los cables, y están bien. Después de cada protección hay que encenderlo a mano. La carga más alta registrada en el historial es 197,7 W.
+- **Próximo paso:** mudar el nodo del BANCO_2, que hoy está frente al Café del Lago, a otro banco con el mismo tipo de instalación, para medir con un inversor que funcione bien. Los datos de este banco se conservan para la comparación.
+
+
 ### 11 de diciembre: validación con pinza y fotos del montaje
 
 - Las corrientes y voltajes, en DC y AC, se compararon con una pinza Fluke 375 FC. La diferencia fue menor al 3 %.
@@ -33,7 +40,7 @@ Lo más reciente va primero. Las fechas anteriores a diciembre se reconstruyeron
 ### 10 de diciembre: el inversor del BANCO_2 se quedó sin salida
 
 - La app detectó el corte a las 7:38 p. m., con un consumo de 97 W y la batería reportada en 0 %.
-- Los datos apuntan a batería descargada más que a sobrecarga. Falta confirmarlo en el equipo.
+- **Causa:** batería descargada. En los cinco cortes de esa noche la batería estaba entre 10,1 y 10,6 V, el nivel en que un inversor de 12 V se protege, y la carga era de unos 97 W. Al día siguiente los paneles recargaron la batería, pero el inversor siguió apagado hasta encenderlo a mano.
 
 ![Alarma del inversor en la app](fotos/capturas_app/banco_2_alarma_inversor.png)
 

@@ -8,12 +8,18 @@ Aquí el regulador y el inversor son equipos separados, y el inversor no tiene p
 
 Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medición.
 
+## Limitación del inversor
+
+El inversor de este banco no cumple su potencia nominal: se protege al llegar a unos 200 W, aunque es de 600 W, y después hay que encenderlo a mano. Lo comprobó el equipo con cargas sin picos (focos LED y una laptop), con las borneras y el calibre de los cables revisados. También se apaga cuando la batería baja a unos 10,5 V.
+
+Mientras el inversor está apagado, el PZEM no tiene alimentación y no hay datos de consumo. El nodo se mudará a otro banco del mismo tipo; los datos de este se conservan para la comparación.
+
 ## Componentes
 
 | Componente | Función |
 |---|---|
 | Regulador MPPT PROCET Scientific ML4860, 60 A | Carga la batería; mide paneles y batería |
-| Inversor BELTTT de 12 V, 600 W | Alimenta las cargas AC |
+| Inversor BELTTT de 12 V, 600 W nominales | Alimenta las cargas AC; en la práctica se protege con unos 200 W |
 | Batería Oetion NPD12-200Ah, 12 V y 200 Ah, plomo-ácido | Almacena la energía |
 | PZEM-004T v3.0 | Mide voltaje, corriente, potencia y energía AC |
 | ESP32-C5 GOOUUU | Lee los dos equipos y envía los datos por Wi-Fi |
