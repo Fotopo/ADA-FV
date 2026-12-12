@@ -74,6 +74,18 @@ La energía se calcula con las lecturas de cada 5 minutos; el consumo del BANCO_
 
 Más días en [fotos/capturas_app](fotos/capturas_app/).
 
+## Ficha técnica
+
+| Dato | BANCO_1 | BANCO_2 |
+|---|---|---|
+| Publicación en vivo | Cada 5 s | Cada 5 s |
+| Guardado en el historial | Cada 5 min | Cada 5 min |
+| Tamaño de una lectura | ~850 bytes | ~200 bytes |
+| Historial por día | ~245 KB | ~56 KB |
+| Disponibilidad | 98,3 % en 24 días | 99,7 % en 4 días |
+
+La app se actualiza cada 15 s. Tiempos, consumo de datos, límites de Firebase y qué pasa ante fallas en [FICHA_TECNICA.md](FICHA_TECNICA.md).
+
 ## Placas de circuito
 
 Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos placas que lo reemplazarán; **todavía no se han fabricado**. Detalles en [pcb](pcb/).
@@ -96,5 +108,6 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 | [pcb](pcb/) | Esquemáticos y placas en KiCad |
 | [app](app/) | App Android y visor web |
 | [datos](datos/) | Historial completo en CSV |
+| [FICHA_TECNICA.md](FICHA_TECNICA.md) | Tiempos, tamaño de los datos, disponibilidad y fallas |
 | [VARIABLES.md](VARIABLES.md) | Significado, unidad y origen de cada variable |
 | [fotos](fotos/) | Montaje real y capturas de la app |
