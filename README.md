@@ -88,6 +88,14 @@ Más días en [fotos/capturas_app](fotos/capturas_app/).
 
 La app se actualiza cada 15 s. Tiempos, consumo de datos, límites de Firebase y qué pasa ante fallas en [FICHA_TECNICA.md](FICHA_TECNICA.md).
 
+## Qué muestran los datos
+
+En el [análisis de los primeros 24 días del BANCO_1](ANALISIS.md):
+
+- **Los paneles producen lo que se consume, no lo que podrían dar:** cuando la batería se llena, el inversor los frena.
+- **El consumo bajó desde el 28 de noviembre**, de entre 2 y 5 kWh diarios a menos de 1 kWh.
+- **El SOC que reporta el inversor se calcula a partir del voltaje,** así que no sirve para medir la energía de la batería.
+
 ## Placas de circuito
 
 Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos placas que lo reemplazarán; **todavía no se han fabricado**. Detalles en [pcb](pcb/).
@@ -112,5 +120,6 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 | [datos](datos/) | Historial completo en CSV |
 | [FICHA_TECNICA.md](FICHA_TECNICA.md) | Tiempos, tamaño de los datos, disponibilidad y fallas |
 | [GLOSARIO.md](GLOSARIO.md) | Significado de los términos técnicos |
+| [ANALISIS.md](ANALISIS.md) | Qué muestran los datos del BANCO_1 |
 | [VARIABLES.md](VARIABLES.md) | Significado, unidad y origen de cada variable |
 | [fotos](fotos/) | Montaje real y capturas de la app |
