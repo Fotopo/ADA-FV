@@ -52,6 +52,8 @@ Se probaron los dos tipos de instalación que existen en las aulas:
 | Dato de batería | Medido por el inversor | Balance **estimado**; el inversor no tiene puerto de datos |
 | Publica desde | 17 de noviembre de 2026 | 7 de diciembre de 2026 |
 
+La [comparación completa](COMPARACION.md) detalla qué mide cada banco, cómo se instala y qué tan confiables son sus datos.
+
 ## Resultados
 
 Datos tomados del historial de la app. Un día completo tiene 288 lecturas.
@@ -121,5 +123,6 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 | [FICHA_TECNICA.md](FICHA_TECNICA.md) | Tiempos, tamaño de los datos, disponibilidad y fallas |
 | [GLOSARIO.md](GLOSARIO.md) | Significado de los términos técnicos |
 | [ANALISIS.md](ANALISIS.md) | Qué muestran los datos del BANCO_1 |
+| [COMPARACION.md](COMPARACION.md) | Qué mide cada banco, cómo se instala y qué tan confiables son sus datos |
 | [VARIABLES.md](VARIABLES.md) | Significado, unidad y origen de cada variable |
 | [fotos](fotos/) | Montaje real y capturas de la app |
