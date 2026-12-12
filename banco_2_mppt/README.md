@@ -12,7 +12,7 @@ Plano de referencia, sin escala ([PDF](tablero.pdf)). No incluye el nodo de medi
 
 El inversor de este banco no cumple su potencia nominal: se protege al llegar a unos 200 W, aunque es de 600 W, y después hay que encenderlo a mano. Lo comprobó el equipo con cargas sin picos (focos LED y una laptop), con las borneras y el calibre de los cables revisados. También se apaga cuando la batería baja a unos 10,5 V.
 
-Mientras el inversor está apagado, el PZEM no tiene alimentación y no hay datos de consumo. El nodo se mudará a otro banco del mismo tipo; los datos de este se conservan para la comparación.
+Mientras el inversor está apagado, el PZEM no tiene alimentación y las variables de consumo quedan vacías. En ese caso el consumo real es 0 W, porque las cargas no reciben energía. El nodo se mudará a otro banco del mismo tipo; los datos de este se conservan para la comparación.
 
 ## Componentes
 

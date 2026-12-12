@@ -140,7 +140,10 @@ Estas variables están vacías de día hasta el 10 de diciembre de 2026 a las 12
 | `Load_E_Wh` | Energía acumulada; no se reinicia cada día | Wh | `0x0005`–`0x0006` |
 | `PZEM_alarm_raw` | Alarma interna del PZEM; 0 significa sin alarma | Código | `0x0009` |
 
-El PZEM se alimenta de la salida AC: si el inversor se apaga, deja de responder y estas variables quedan vacías.
+El PZEM se alimenta de la salida AC: si el inversor se apaga, deja de responder y estas variables quedan vacías. Cómo interpretar esos vacíos:
+
+- **Vacío largo y continuo, de horas:** el inversor está apagado. Las cargas no reciben energía, así que **el consumo real es 0 W**.
+- **Vacío suelto, de una o dos lecturas:** falla de comunicación con el inversor encendido. El consumo es desconocido.
 
 ### Estimadas
 
