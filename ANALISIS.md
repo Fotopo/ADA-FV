@@ -2,7 +2,7 @@
 
 Qué muestran los primeros 24 días completos del BANCO_1, del 18 de noviembre al 11 de diciembre de 2026. El BANCO_2 todavía no tiene días suficientes con el MPPT funcionando bien para analizarlo.
 
-Las cifras y gráficas salen de los CSV de [datos](datos/) con `08_HERRAMIENTAS/analizar_datos.py`, y se pueden volver a calcular cuando haya más datos.
+Las cifras y gráficas se calcularon con los CSV de [datos](datos/), con un script del equipo que permite repetir el análisis cuando haya más datos.
 
 ## Resumen
 
