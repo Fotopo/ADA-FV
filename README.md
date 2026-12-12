@@ -34,6 +34,12 @@ Cada banco tiene un nodo ESP32 que lee los equipos, publica una lectura cada 5 s
 |---|---|
 | ![Tablero del BANCO_1](banco_1_srne/tablero.png) | ![Tablero del BANCO_2](banco_2_mppt/tablero.png) |
 
+**Montaje real.** Los nodos están armados en protoboard, junto a cada equipo:
+
+| BANCO_1 | BANCO_2 |
+|---|---|
+| ![Nodo del BANCO_1 sobre el inversor SRNE](fotos/montaje/banco_1_nodo_sobre_inversor.jpg) | ![Nodo del BANCO_2 sobre la batería](fotos/montaje/banco_2_nodo_sobre_bateria.jpg) |
+
 Se probaron los dos tipos de instalación que existen en las aulas:
 
 | | [BANCO_1](banco_1_srne/) | [BANCO_2](banco_2_mppt/) |
@@ -58,6 +64,8 @@ Datos tomados del historial de la app. Un día completo tiene 288 lecturas.
 | BANCO_1 | 3 dic | 1,03 kWh | 0,84 kWh | 285 |
 | BANCO_2 | 10 dic | 0,32 kWh (parcial) | 0,67 kWh | 290 |
 
+Las corrientes y voltajes de los dos bancos se contrastaron con una pinza amperimétrica Fluke 375 FC, en DC y AC. Según el equipo, la diferencia fue menor al 3 %.
+
 La energía se calcula con las lecturas de cada 5 minutos; el consumo del BANCO_2 sale del contador del PZEM. El valor generado del BANCO_2 es parcial porque faltan 5,9 horas de datos de ese día ([motivo](AVANCES.md#10-de-diciembre-lecturas-del-mppt-durante-el-día)).
 
 ![BANCO_1, 20 de noviembre](fotos/capturas_app/banco_1_2026-11-20.png)
@@ -77,9 +85,7 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 ## Qué falta
 
 - Comprobar un ciclo completo de día y noche en el BANCO_2 con el firmware corregido.
-- Comparar las lecturas con instrumentos de referencia.
 - Verificar el encaje de los módulos y fabricar las placas.
-- Probar en un teléfono los avisos de desconexión de la app.
 
 ## Contenido
 
@@ -91,4 +97,4 @@ Los nodos funcionan hoy con cableado de prototipo. Ya están diseñadas las dos 
 | [app](app/) | App Android y visor web |
 | [datos](datos/) | Historial completo en CSV |
 | [VARIABLES.md](VARIABLES.md) | Significado, unidad y origen de cada variable |
-| [fotos](fotos/) | Capturas de la app; las fotos del montaje se agregarán aquí |
+| [fotos](fotos/) | Montaje real y capturas de la app |

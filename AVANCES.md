@@ -4,6 +4,13 @@ Lo más reciente va primero. Las fechas anteriores a diciembre se reconstruyeron
 
 ## Diciembre de 2026
 
+### 11 de diciembre: validación con pinza y fotos del montaje
+
+- Las corrientes y voltajes, en DC y AC, se compararon con una pinza Fluke 375 FC. La diferencia fue menor al 3 %.
+- La app 1.8 se probó en un teléfono y funciona correctamente.
+
+![Medición con la pinza en el tablero del BANCO_1](fotos/montaje/banco_1_medicion_con_pinza.jpg)
+
 ### 11 de diciembre: planos de los tableros
 
 - Vista frontal, lista de componentes y diagrama unifilar de los dos bancos.

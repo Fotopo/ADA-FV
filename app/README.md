@@ -14,7 +14,7 @@ En un computador se puede abrir directamente `visor/analisis_srne.html` en el na
 - Gráficas de potencia y estado de carga de cada día.
 - Energía generada y consumida por día.
 - Alarmas: banco desconectado, inversor sin salida, MPPT sin respuesta, batería baja y paneles sin generar.
-- Avisos en el teléfono cuando un banco se desconecta o vuelve. Falta probarlos en un equipo real.
+- Avisos en el teléfono cuando un banco se desconecta o vuelve.
 
 ![BANCO_2, 10 de diciembre](../fotos/capturas_app/banco_2_2026-12-10.png)
 
