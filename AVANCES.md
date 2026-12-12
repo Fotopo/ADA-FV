@@ -41,6 +41,12 @@ Lo más reciente va primero. Las fechas anteriores a diciembre se reconstruyeron
 
 - Esquemático y placa terminados para los dos bancos, sin fabricar.
 
+### 7 al 9 de diciembre: reinicios por alimentación en el BANCO_2
+
+- Con una fuente externa de 5 V, el nodo se reiniciaba: el registro de arranque mostró 39 reinicios por caída de voltaje seguidos.
+- Se agregó al firmware un registro de arranque para diagnosticarlo.
+- **Pendiente:** confirmar la causa y medir el consumo del nodo.
+
 ### 7 de diciembre: BANCO_2 en funcionamiento
 
 - El nodo lee el MPPT y el PZEM, y publica en Firebase.
